@@ -1,0 +1,3412 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="canopy">
+  <title>AgriSmart — Smart Farming &amp; Crop Stage Advisory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Canopy surfaces (earth strata) */
+      --background: #faf6ef;
+      --surface-container-low: #f0eae0;
+      --surface-container: #e8e0d2;
+      --surface-container-high: #ddd3c2;
+
+      /* Ink */
+      --on-surface: #2a302b;
+      --on-surface-variant: #4a524b;
+
+      /* Lines */
+      --outline: #737872;
+      --outline-variant: #cbc5b8;
+
+      /* Accents */
+      --primary: #366948;
+      --on-primary: #ffffff;
+      --primary-container: #d8efe0;
+      --on-primary-container: #1f4d30;
+      --secondary: #5c635c;
+      --tertiary: #8f5822;
+      --tertiary-container: #f2d4a7;
+      --on-tertiary-container: #6e3f0c;
+      --error: #b83230;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #366948;
+      --data-2: #8f5822;
+      --data-3: #a85438;
+      --data-4: #4b6b78;
+      --data-context: #b5b0a3;
+
+      /* Fonts */
+      --font-headline: 'Literata', 'Noto Sans Devanagari', 'Noto Sans Telugu', serif;
+      --font-body: 'Nunito Sans', 'Noto Sans Devanagari', 'Noto Sans Telugu', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans Devanagari', 'Noto Sans Telugu', monospace;
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-lg: 1rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --shadow-soft: 0 4px 20px rgb(42 48 43 / 0.06);
+      --shadow-soft-hover: 0 8px 28px rgb(42 48 43 / 0.09);
+      --border-soft: 1px solid rgb(203 197 184 / 0.65);
+      --focus-glow: 0 0 0 4px rgb(54 105 72 / 0.18);
+
+      /* Shared semantic tokens */
+      --positive: #2d6a4f;
+      --warning: #9c5b16;
+      --warning-container: #f7e3c2;
+      --error-container: #f8dada;
+      --focus: #366948;
+
+      /* Type scale (Dashboard / Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+      box-shadow: var(--focus-glow);
+    }
+
+    .app-shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+      overflow: hidden;
+    }
+    .app-shell * { min-width: 0; }
+
+    /* Top Almanac Masthead & Controls */
+    .masthead {
+      display: grid;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--border-soft);
+    }
+    .masthead-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .brand-block {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .kicker {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+    }
+    .brand-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .brand-subtitle {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 62ch;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: var(--space-sm);
+    }
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .input-control, .select-control {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .select-control {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .input-control:hover, .select-control:hover {
+      background-color: var(--surface-container);
+    }
+
+    /* Navigation Bar */
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .nav-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .nav-btn:hover {
+      background-color: var(--surface-container);
+      transform: translateY(-1px);
+    }
+    .nav-btn.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .farmer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background-color: var(--surface-container-low);
+      border: var(--border-soft);
+      font-size: var(--label-size);
+      font-family: var(--font-label);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .farmer-pill:hover {
+      background-color: var(--surface-container);
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      background-color: var(--positive);
+      flex-shrink: 0;
+    }
+
+    /* Buttons & Badges */
+    .btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-secondary {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .btn-secondary:hover { background-color: var(--surface-container-high); }
+    .btn-danger {
+      background-color: var(--error-container);
+      color: var(--error);
+    }
+    .btn-danger:hover { opacity: 0.9; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .badge-leaf {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .badge-ochre {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .badge-loam {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    /* Canopy Cards & Highlight */
+    .card {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      border: 0;
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .card.is-interactive {
+      box-shadow: var(--shadow-soft);
+      cursor: pointer;
+    }
+    .card.is-interactive:hover {
+      box-shadow: var(--shadow-soft-hover);
+      transform: translateY(-2px);
+    }
+    .card.is-leaf-highlight {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .card-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      line-height: 1.2;
+      margin: 0;
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      margin: 0;
+    }
+
+    /* Almanac Phenology Strip */
+    .season-strip {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .season-strip-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .season-cells {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .season-cell {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      min-width: 28px;
+      height: 28px;
+      padding: 0 var(--space-xs);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      background-color: var(--surface-container-high);
+      color: var(--secondary);
+    }
+    .season-cell.is-prep {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-weight: 700;
+    }
+    .season-cell.is-peak {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-weight: 700;
+    }
+
+    /* Layout Grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-card {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .kpi-card.is-leaf-highlight {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2.15rem);
+      font-variant-numeric: lining-nums tabular-nums;
+      line-height: 1.1;
+    }
+    .kpi-caption {
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-weight: 600;
+    }
+    .is-leaf-highlight .kpi-caption {
+      color: var(--on-primary-container);
+    }
+
+    .two-col-asymmetric {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .card-wrapper { container-type: inline-size; }
+
+    /* Growth Stage Stepper & Details */
+    .stage-stepper {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .stage-step-btn {
+      min-height: 54px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .stage-step-btn:hover {
+      background-color: var(--surface-container);
+    }
+    .stage-step-btn.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .stage-step-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      opacity: 0.85;
+    }
+    .stage-step-name {
+      font-weight: 700;
+      font-size: 0.9375rem;
+    }
+
+    /* Checklist */
+    .checklist {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background-color: var(--background);
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .checklist-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .checklist-item.is-done span {
+      text-decoration: line-through;
+      color: var(--on-surface-variant);
+    }
+
+    /* Nutrient Table */
+    .almanac-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--body-size);
+    }
+    .almanac-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container);
+      border-bottom: var(--border-soft);
+    }
+    .almanac-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--border-soft);
+      vertical-align: top;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      background-color: var(--surface-container-high);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--rounded-full);
+      background-color: var(--primary);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+
+    /* Chatbot Panel */
+    .chat-box {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .chat-messages {
+      min-height: 280px;
+      max-height: 420px;
+      overflow-y: auto;
+      padding: var(--space-md);
+      background-color: var(--background);
+      border-radius: var(--rounded);
+      border: var(--border-soft);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .chat-bubble {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      max-width: 85%;
+      line-height: 1.55;
+    }
+    .chat-bubble.is-bot {
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      justify-self: start;
+    }
+    .chat-bubble.is-user {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      justify-self: end;
+    }
+    .chat-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .chip-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: var(--border-soft);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      cursor: pointer;
+      font-size: var(--label-size);
+      font-weight: 600;
+    }
+    .chip-btn:hover { background-color: var(--surface-container); }
+    .chat-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: flex-end;
+    }
+    .chat-input-row .field-group { flex: 1 1 240px; }
+
+    /* Auth / Profile & Settings Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .crop-check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--background);
+      border-radius: var(--rounded);
+      min-height: 48px;
+    }
+    .inline-notice {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+    .inline-notice.is-warn {
+      background-color: var(--warning-container);
+      color: var(--on-tertiary-container);
+    }
+    .inline-notice.is-err {
+      background-color: var(--error-container);
+      color: var(--error);
+    }
+
+    /* Footer Sources */
+    .sources-footer {
+      border-top: var(--border-soft);
+      padding-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Multilingual rules for non-Latin scripts */
+    html[lang="hi"] *, html[lang="mr"] *, html[lang="te"] * {
+      letter-spacing: 0 !important;
+      text-transform: none !important;
+    }
+
+    @container (max-width: 420px) {
+      .crop-metrics { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell { padding: var(--space-sm); gap: var(--space-md); }
+      .two-col-asymmetric { grid-template-columns: 1fr; }
+      .masthead-top { align-items: stretch; }
+      .top-controls { width: 100%; }
+      .top-controls .field-group { flex: 1 1 140px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell"></div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. COMPLETE MULTILINGUAL DICTIONARY (EN, HI, ES, FR, SW, TE, MR, VI)
+    // =========================================================================
+    const LANGUAGES = [
+      { code: `en`, label: `English (UK)`, htmlLang: `en-GB` },
+      { code: `hi`, label: `हिन्दी`, htmlLang: `hi` },
+      { code: `es`, label: `Español`, htmlLang: `es` },
+      { code: `fr`, label: `Français`, htmlLang: `fr` },
+      { code: `sw`, label: `Kiswahili`, htmlLang: `sw` },
+      { code: `te`, label: `తెలుగు`, htmlLang: `te` },
+      { code: `mr`, label: `मराठी`, htmlLang: `mr` },
+      { code: `vi`, label: `Tiếng Việt`, htmlLang: `vi` }
+    ];
+
+    const NPK_NOTES = {
+      en: {
+        unit: `kg/ha`,
+        basal_pk: `Basal P & K + organic manure`,
+        basal_s: `Basal dose + 25 kg Sulphur`,
+        basal_zn: `Basal dose + 25 kg Zinc Sulphate`,
+        basal_fym: `Basal dose + 10 t FYM compost`,
+        basal_lime: `Basal dose + Lime/Gypsum`,
+        basal_potato: `Basal dose + 15 t FYM compost`,
+        starter: `Starter N + full P & K in furrow`,
+        rhizo: `Rhizobium + PSB seed coat & basal NPK`,
+        tillering: `Nitrogen top-dressing (active growth)`,
+        cri: `21-day Crown Root Initiation split N`,
+        kneehigh: `25-day knee-high split N`,
+        nipping: `35-day nipping; no extra Nitrogen`,
+        calcium: `Split N + Calcium Nitrate boost`,
+        earthing: `Split N + 30-day ridge earthing-up`,
+        panicle: `Panicle initiation N + Potash`,
+        zinc_foliar: `Split N + 0.5% Zinc foliar spray`,
+        tassel: `Tasselling split N`,
+        boll: `Square & boll development N + K`,
+        boron: `Foliar Potash + 0.2% Boron`,
+        dap_foliar: `2% Urea / DAP foliar boost`,
+        bulb: `45-day bulb initiation split N`,
+        micro_k: `Foliar Potash + micronutrients`,
+        withdraw: `No N-P-K — drain & mature`,
+        potassium_col: `Potassium sulphate for fruit colour`,
+        dehaulm: `Stop N — dehaulm 10 days pre-harvest`
+      },
+      hi: {
+        unit: `किग्रा/हे.`,
+        basal_pk: `बेसल फास्फोरस, पोटाश व गोबर खाद`,
+        basal_s: `बेसल खाद + 25 किग्रा सल्फर`,
+        basal_zn: `बेसल खाद + 25 किग्रा जिंक सल्फेट`,
+        basal_fym: `बेसल खाद + 10 टन सड़ी गोबर खाद`,
+        basal_lime: `बेसल खाद + चूना/जिप्सम`,
+        basal_potato: `बेसल खाद + 15 टन गोबर खाद`,
+        starter: `शुरुआती नाइट्रोजन + पूरा P व K कूंड़ में`,
+        rhizo: `राइजोबियम + पीएसबी उपचार व बेसल खाद`,
+        tillering: `नाइट्रोजन टॉप-ड्रेसिंग (कल्ले निकलने पर)`,
+        cri: `21-दिन ताज जड़ अवस्था पर नाइट्रोजन`,
+        kneehigh: `25-दिन घुटने की ऊँचाई पर नाइट्रोजन`,
+        nipping: `35-दिन खुटाई; अतिरिक्त नाइट्रोजन नहीं`,
+        calcium: `नाइट्रोजन + कैल्शियम नाइट्रेट`,
+        earthing: `नाइट्रोजन + 30-दिन मिट्टी चढ़ाना`,
+        panicle: `बाली बनते समय नाइट्रोजन + पोटाश`,
+        zinc_foliar: `नाइट्रोजन + 0.5% जिंक पर्णीय छिड़काव`,
+        tassel: `नर मंजरी निकलते समय नाइट्रोजन`,
+        boll: `कली व टिंडे बनते समय N + K`,
+        boron: `पोटाश + 0.2% बोरॉन छिड़काव`,
+        dap_foliar: `2% यूरिया / डीएपी पर्णीय छिड़काव`,
+        bulb: `45-दिन कंद बनते समय नाइट्रोजन`,
+        micro_k: `पर्णीय पोटाश + सूक्ष्म पोषक तत्व`,
+        withdraw: `कोई खाद नहीं — पानी बंद व पकना`,
+        potassium_col: `फलों के रंग हेतु पोटेशियम सल्फेट`,
+        dehaulm: `खाद बंद — कटाई से 10 दिन पहले बेल काटें`
+      },
+      es: {
+        unit: `kg/ha`,
+        basal_pk: `P y K de fondo + estiércol`,
+        basal_s: `Abono de fondo + 25 kg Azufre`,
+        basal_zn: `Fondo + 25 kg Sulfato de Zinc`,
+        basal_fym: `Fondo + 10 t compost/estiércol`,
+        basal_lime: `Fondo + Cal/Yeso agrícola`,
+        basal_potato: `Fondo + 15 t estiércol maduro`,
+        starter: `N inicial + P y K en surco`,
+        rhizo: `Inoculante Rhizobium + fondo NPK`,
+        tillering: `Cobertera de N (crecimiento activo)`,
+        cri: `N fraccionado a los 21 días`,
+        kneehigh: `N fraccionado a 25 días`,
+        nipping: `Despunte a 35 días; sin N extra`,
+        calcium: `N fraccionado + Nitrato de Calcio`,
+        earthing: `N fraccionado + aporque 30 días`,
+        panicle: `N + Potasio en inicio de panícula`,
+        zinc_foliar: `N + Zinc foliar al 0.5%`,
+        tassel: `N fraccionado en espigado`,
+        boll: `N + K en botones y cápsulas`,
+        boron: `Potasio foliar + Boro 0.2%`,
+        dap_foliar: `Foliar Urea / DAP al 2%`,
+        bulb: `N a los 45 días (inicio de bulbo)`,
+        micro_k: `Potasio foliar + micronutrientes`,
+        withdraw: `Sin NPK — drenar y madurar`,
+        potassium_col: `Sulfato de potasio para color`,
+        dehaulm: `Sin N — deshojar 10 días antes`
+      },
+      fr: {
+        unit: `kg/ha`,
+        basal_pk: `P et K de fond + fumier`,
+        basal_s: `Dose de fond + 25 kg Soufre`,
+        basal_zn: `Fond + 25 kg Sulfate de Zinc`,
+        basal_fym: `Fond + 10 t fumier composté`,
+        basal_lime: `Fond + Chaux/Gypse`,
+        basal_potato: `Fond + 15 t fumier composté`,
+        starter: `N démarrage + P et K au semis`,
+        rhizo: `Enrobage Rhizobium + NPK de fond`,
+        tillering: `N en couverture (tallage actif)`,
+        cri: `Fraction N à 21 jours`,
+        kneehigh: `Fraction N à 25 jours`,
+        nipping: `Écimage à 35 j ; sans N en plus`,
+        calcium: `N + Nitrate de Calcium`,
+        earthing: `N + buttage à 30 jours`,
+        panicle: `N + Potasse (initiation panicule)`,
+        zinc_foliar: `N + Zinc foliaire 0,5%`,
+        tassel: `Fraction N à la floraison mâle`,
+        boll: `N + K boutons et capsules`,
+        boron: `Potasse foliaire + Bore 0,2%`,
+        dap_foliar: `Urée / DAP foliaire à 2%`,
+        bulb: `Fraction N à 45 j (bulbaison)`,
+        micro_k: `Potasse foliaire + oligo-éléments`,
+        withdraw: `Aucun NPK — drainer et mûrir`,
+        potassium_col: `Sulfate de potasse pour la couleur`,
+        dehaulm: `Stop N — défaner 10 j avant récolte`
+      },
+      sw: {
+        unit: `kg/ha`,
+        basal_pk: `P na K ya msingi + samadi`,
+        basal_s: `Mbolea ya msingi + 25 kg Salfa`,
+        basal_zn: `Msingi + 25 kg Zinki Salfeti`,
+        basal_fym: `Msingi + tani 10 za samadi`,
+        basal_lime: `Msingi + Chokaa/Jipsamu`,
+        basal_potato: `Msingi + tani 15 za samadi`,
+        starter: `N ya mwanzo + P na K mferejini`,
+        rhizo: `Chanjo ya Rhizobium + NPK msingi`,
+        tillering: `N ya kukuzia (hatua ya kuchipua)`,
+        cri: `N ya siku 21 (mizizi ya taji)`,
+        kneehigh: `N ya siku 25 (kimo cha goti)`,
+        nipping: `Kupunguza ncha siku 35; hakuna N`,
+        calcium: `N + Kalisiamu Naitreti`,
+        earthing: `N + kupandishia udongo siku 30`,
+        panicle: `N + Potasiamu wakati wa suke`,
+        zinc_foliar: `N + dawa ya majani ya Zinki 0.5%`,
+        tassel: `N wakati wa kuchanua`,
+        boll: `N + K wakati wa mabunda`,
+        boron: `Potasiamu ya majani + Boroni 0.2%`,
+        dap_foliar: `Yurea / DAP ya majani 2%`,
+        bulb: `N siku 45 (kutunga tunguu)`,
+        micro_k: `Potasiamu ya majani + virutubisho`,
+        withdraw: `Hakuna NPK — kausha shamba`,
+        potassium_col: `Potasiamu salfeti kwa rangi bora`,
+        dehaulm: `Acha N — kata majani siku 10 kabla`
+      },
+      te: {
+        unit: `కి.గ్రా/హె.`,
+        basal_pk: `దుక్కిలో P & K + పశువుల ఎరువు`,
+        basal_s: `దుక్కి ఎరువు + 25 కి.గ్రా గంధకం`,
+        basal_zn: `దుక్కి ఎరువు + 25 కి.గ్రా జింక్ సల్ఫేట్`,
+        basal_fym: `దుక్కి ఎరువు + 10 టన్నుల పశువుల ఎరువు`,
+        basal_lime: `దుక్కి ఎరువు + సున్నం/జిప్సం`,
+        basal_potato: `దుక్కి ఎరువు + 15 టన్నుల పశువుల ఎరువు`,
+        starter: `విత్తేటప్పుడు N + పూర్తి P & K`,
+        rhizo: `రైజోబియం విత్తన శుద్ధి + బేసల్ NPK`,
+        tillering: `పిలకల దశలో నత్రజని పైపాటు`,
+        cri: `21వ రోజు వేరు దశ నత్రజని`,
+        kneehigh: `25వ రోజు మోకాలి ఎత్తు దశ నత్రజని`,
+        nipping: `35వ రోజు చిగుర్లు తుంచడం; అదనపు N వద్దు`,
+        calcium: `నత్రజని + కాల్షియం నైట్రేట్`,
+        earthing: `నత్రజని + 30వ రోజు మట్టి ఎగదోయడం`,
+        panicle: `ఈత దశలో నత్రజని + పొటాష్`,
+        zinc_foliar: `నత్రజని + 0.5% జింక్ పిచికారీ`,
+        tassel: `మొగపువ్వు దశలో నత్రజని`,
+        boll: `మొగ్గలు & కాయ దశలో N + K`,
+        boron: `పొటాష్ + 0.2% బోరాన్ పిచికారీ`,
+        dap_foliar: `2% యూరియా / DAP పిచికారీ`,
+        bulb: `45వ రోజు గడ్డ ఏర్పడే దశలో N`,
+        micro_k: `పొటాష్ + సూక్ష్మ పోషకాల పిచికారీ`,
+        withdraw: `ఎరువులు వద్దు — నీరు తీసి కోతకు సిద్ధం`,
+        potassium_col: `పండు రంగు కోసం పొటాషియం సల్ఫేట్`,
+        dehaulm: `N ఆపండి — కోతకు 10 రోజుల ముందు ఆకులు కోయండి`
+      },
+      mr: {
+        unit: `किग्रॅ/हे.`,
+        basal_pk: `मुळात P व K + शेणखत`,
+        basal_s: `मुळात खत + २५ किग्रॅ गंधक`,
+        basal_zn: `मुळात खत + २५ किग्रॅ झिंक सल्फेट`,
+        basal_fym: `मुळात खत + १० टन शेणखत`,
+        basal_lime: `मुळात खत + चुना/जिप्सम`,
+        basal_potato: `मुळात खत + १५ टन शेणखत`,
+        starter: `सुरुवातीचे नत्र + संपूर्ण P व K`,
+        rhizo: `रायझोबियम बीजप्रक्रिया + मुळात NPK`,
+        tillering: `फुटवे अवस्थेत नत्राचा हप्ता`,
+        cri: `२१ दिवसांनी मुकुटमुळे अवस्थेत नत्र`,
+        kneehigh: `२५ दिवसांनी गुडघ्याएवढ्या वाढीस नत्र`,
+        nipping: `३५ दिवसांनी खुडणी; जादा नत्र नको`,
+        calcium: `नत्र + कॅल्शियम नायट्रेट`,
+        earthing: `नत्र + ३० दिवसांनी भर देणे`,
+        panicle: `लोंबी अवस्थेत नत्र + पालाश`,
+        zinc_foliar: `नत्र + ०.५% झिंक फवारणी`,
+        tassel: `तुरा बाहेर पडताना नत्र`,
+        boll: `पात्या व बोंडे अवस्थेत N + K`,
+        boron: `पालाश + ०.२% बोरॉन फवारणी`,
+        dap_foliar: `२% युरिया / डीएपी फवारणी`,
+        bulb: `४५ दिवसांनी कांदा धरताना नत्र`,
+        micro_k: `पालाश + सूक्ष्म अन्नद्रव्य फवारणी`,
+        withdraw: `खते बंद — पाणी काढून पक्वता`,
+        potassium_col: `फळांच्या रंगासाठी पोटॅशियम सल्फेट`,
+        dehaulm: `नत्र बंद — काढणीपूर्वी १० दिवस पाला कापा`
+      },
+      vi: {
+        unit: `kg/ha`,
+        basal_pk: `Bón lót Lân, Kali + phân chuồng`,
+        basal_s: `Bón lót + 25 kg Lưu huỳnh`,
+        basal_zn: `Bón lót + 25 kg Kẽm Sunfat`,
+        basal_fym: `Bón lót + 10 tấn phân chuồng hoai`,
+        basal_lime: `Bón lót + Vôi/Thạch cao`,
+        basal_potato: `Bón lót + 15 tấn phân chuồng`,
+        starter: `Đạm khởi đầu + toàn bộ Lân, Kali`,
+        rhizo: `Ủ hạt Rhizobium + NPK bón lót`,
+        tillering: `Bón thúc Đạm (giai đoạn đẻ nhánh)`,
+        cri: `Thúc Đạm mốc 21 ngày`,
+        kneehigh: `Thúc Đạm mốc 25 ngày`,
+        nipping: `Bấm ngọn ngày 35; không thêm Đạm`,
+        calcium: `Thúc Đạm + Canxi Nitrat`,
+        earthing: `Thúc Đạm + vun gốc ngày 30`,
+        panicle: `Đón đòng bằng Đạm + Kali`,
+        zinc_foliar: `Thúc Đạm + phun Kẽm 0,5%`,
+        tassel: `Thúc Đạm trước trổ cờ`,
+        boll: `Bón Đạm + Kali nuôi nụ và quả`,
+        boron: `Phun Kali + Bo 0,2%`,
+        dap_foliar: `Phun Urê / DAP 2% qua lá`,
+        bulb: `Thúc Đạm ngày 45 tạo củ`,
+        micro_k: `Phun Kali + trung vi lượng`,
+        withdraw: `Ngưng phân — rút nước chờ chín`,
+        potassium_col: `Kali Sunfat giúp quả lên màu đẹp`,
+        dehaulm: `Ngưng Đạm — cắt thân lá trước 10 ngày`
+      }
+    };
+
+    const UI = {
+      en: {
+        kicker: `Seasonal Agronomy Almanac`,
+        title: `AgriSmart Field Advisory`,
+        subtitle: `Stage-by-stage crop care, seasonal climate alignment, and multilingual field guidance.`,
+        langLabel: `Language`,
+        locLabel: `Farm Location`,
+        navDash: `Dashboard`,
+        navCrops: `Crop Catalogue`,
+        navRoadmap: `Growth Roadmap`,
+        navChat: `AI Agronomist`,
+        navSettings: `Settings`,
+        navAuth: `Farmer Account`,
+        signedInAs: `Farmer`,
+        guestMode: `Guest Profile`,
+        seasonLabel: `Active Season`,
+        phenologyTitle: `12-Month Crop Cycle`,
+        prepLegend: `Prep & Sowing`,
+        peakLegend: `Growth & Harvest`,
+        months: [`J`, `F`, `M`, `A`, `M`, `J`, `J`, `A`, `S`, `O`, `N`, `D`],
+        tempLabel: `Temperature`,
+        rainLabel: `Rain Probability`,
+        humidLabel: `Humidity`,
+        soilMoistLabel: `Soil Moisture`,
+        weatherAdviceTitle: `Seasonal Weather & Field Advisory`,
+        activeCropTitle: `Active Crop Focus`,
+        stageProgressLabel: `Stage Checklist Progress`,
+        openRoadmapBtn: `Open Stage Roadmap`,
+        askAiBtn: `Ask AI Agronomist`,
+        exportBtn: `Export Field Plan (CSV)`,
+        exportDone: `Field advisory CSV downloaded.`,
+        savedCropsLabel: `Saved Farm Crops`,
+        catalogueTitle: `Crop Catalogue & Compatibility`,
+        catalogueSub: `Filter crops by seasonal fit and water need, or select an active crop for stage guidance.`,
+        filterAll: `All Seasons`,
+        waterLabel: `Water Need`,
+        soilMatchLabel: `Best Soil`,
+        durationLabel: `Cycle Duration`,
+        daysUnit: `days`,
+        compatibilityLabel: `Location Fit`,
+        fitHigh: `Optimal Match`,
+        fitMedium: `Moderate Match`,
+        selectCropBtn: `Set Active Crop`,
+        activeBadge: `Active Crop`,
+        saveCropBtn: `Save to Farm`,
+        savedBadge: `Saved`,
+        roadmapTitle: `Growth Stage Roadmap`,
+        roadmapSub: `Follow stage-specific checklists, N-P-K fertiliser schedules, irrigation, and pest prevention.`,
+        tasksTitle: `Field Task Checklist`,
+        npkTitle: `N-P-K Fertiliser Schedule`,
+        irrigationTitle: `Irrigation Guidance`,
+        pestTitle: `Preventive Pest & Disease Control`,
+        nutrientCol: `Nutrient / Input`,
+        doseCol: `Recommended Dose`,
+        timingCol: `Application Timing`,
+        resetStageBtn: `Reset Stage Tasks`,
+        confirmResetBtn: `Confirm Reset`,
+        chatTitle: `AI Agronomist Assistant`,
+        chatSub: `Contextual advice tailored to your active crop, growth stage, soil, and local forecast.`,
+        chatPlaceholder: `Ask about sowing, fertiliser, irrigation, or pests…`,
+        chatInputLabel: `Your Agronomy Question`,
+        chatSendBtn: `Send Question`,
+        chatClearBtn: `Clear Chat`,
+        chatGreeting: `Hello! I am your AgriSmart Agronomist. Ask me anything about {crop}, {stage}, local {season} weather, or soil care.`,
+        quickPrompts: [
+          `What N-P-K dose is needed now?`,
+          `How should I irrigate in this weather?`,
+          `Which pests should I scout for?`,
+          `Is my soil right for this crop?`
+        ],
+        settingsTitle: `Farm Profile & Preferences`,
+        settingsSub: `Changes apply immediately across every view and persist in your session.`,
+        farmerNameLabel: `Farmer / Farm Name`,
+        soilTypeLabel: `Primary Soil Type`,
+        alertsHeading: `Advisory Alerts`,
+        alertRain: `Heavy rain & frost warnings`,
+        alertPest: `Regional pest & blight alerts`,
+        alertFert: `Stage fertiliser reminders`,
+        saveSettingsBtn: `Save Preferences`,
+        settingsSavedMsg: `Preferences saved and applied across all views.`,
+        resetAppBtn: `Reset All Saved Data`,
+        resetConfirmMsg: `Click again to confirm full reset`,
+        authTitle: `Farmer Authentication & Registration`,
+        authSub: `Sign in or register your farm profile to personalise crop compatibility and alerts.`,
+        tabLogin: `Sign In`,
+        tabRegister: `Register Farm`,
+        phoneEmailLabel: `Mobile Number or Email`,
+        passLabel: `Passcode`,
+        loginBtn: `Sign In to Farm`,
+        registerBtn: `Create Farm Profile`,
+        signOutBtn: `Sign Out`,
+        authSuccessLogin: `Welcome back! Your farm profile is active.`,
+        authSuccessReg: `Farm profile created and personalised.`,
+        authErrEmpty: `Please enter your name and mobile/email to continue.`,
+        selectCropsHeading: `Select Active Farm Crops`,
+        sourcesNote: `Grounded in agricultural crop calendar research (VPL Agro, Garud Implements, Institute of Horticulture Tech, Farmonaut).`
+      },
+      hi: {
+        kicker: `मौसमी कृषि पंचांग`,
+        title: `एग्रीस्मार्ट खेत सलाहकार`,
+        subtitle: `चरण-दर-चरण फसल देखभाल, मौसमी जलवायु तालमेल और बहुभाषी कृषि मार्गदर्शन।`,
+        langLabel: `भाषा`,
+        locLabel: `खेत का स्थान`,
+        navDash: `डैशबोर्ड`,
+        navCrops: `फसल सूची`,
+        navRoadmap: `विकास चरण`,
+        navChat: `एआई कृषि विशेषज्ञ`,
+        navSettings: `सेटिंग्स`,
+        navAuth: `किसान खाता`,
+        signedInAs: `किसान`,
+        guestMode: `अतिथि प्रोफ़ाइल`,
+        seasonLabel: `सक्रिय मौसम`,
+        phenologyTitle: `12-माह फसल चक्र`,
+        prepLegend: `तैयारी व बुवाई`,
+        peakLegend: `वृद्धि व कटाई`,
+        months: [`ज`, `फ`, `मा`, `अ`, `म`, `जू`, `जु`, `अ`, `सि`, `अ`, `न`, `दि`],
+        tempLabel: `तापमान`,
+        rainLabel: `वर्षा संभावना`,
+        humidLabel: `नमी`,
+        soilMoistLabel: `मिट्टी की नमी`,
+        weatherAdviceTitle: `मौसमी मौसम और खेत सलाह`,
+        activeCropTitle: `सक्रिय फसल फोकस`,
+        stageProgressLabel: `चरण कार्य प्रगति`,
+        openRoadmapBtn: `चरण मार्गदर्शिका खोलें`,
+        askAiBtn: `एआई विशेषज्ञ से पूछें`,
+        exportBtn: `खेत योजना डाउनलोड (CSV)`,
+        exportDone: `खेत सलाह सीएसवी डाउनलोड हो गई।`,
+        savedCropsLabel: `सहेजी गई फसलें`,
+        catalogueTitle: `फसल सूची और अनुकूलता`,
+        catalogueSub: `मौसम और पानी की आवश्यकता के अनुसार फसलें देखें या सक्रिय फसल चुनें।`,
+        filterAll: `सभी मौसम`,
+        waterLabel: `पानी की जरूरत`,
+        soilMatchLabel: `उपयुक्त मिट्टी`,
+        durationLabel: `अवधि`,
+        daysUnit: `दिन`,
+        compatibilityLabel: `क्षेत्र अनुकूलता`,
+        fitHigh: `सर्वोत्तम मिलान`,
+        fitMedium: `मध्यम मिलान`,
+        selectCropBtn: `सक्रिय फसल चुनें`,
+        activeBadge: `सक्रिय फसल`,
+        saveCropBtn: `खेत में सहेजें`,
+        savedBadge: `सहेजी गई`,
+        roadmapTitle: `फसल विकास चरण रोडमैप`,
+        roadmapSub: `प्रत्येक चरण के लिए कार्य सूची, एन-पी-के उर्वरक कार्यक्रम, सिंचाई और कीट रोकथाम का पालन करें।`,
+        tasksTitle: `खेत कार्य चेकलिस्ट`,
+        npkTitle: `एन-पी-के उर्वरक कार्यक्रम`,
+        irrigationTitle: `सिंचाई मार्गदर्शन`,
+        pestTitle: `रोग व कीट रोकथाम`,
+        nutrientCol: `पोषक तत्व / इनपुट`,
+        doseCol: `अनुशंसित मात्रा`,
+        timingCol: `उपयोग का समय`,
+        resetStageBtn: `चरण कार्य रीसेट करें`,
+        confirmResetBtn: `रीसेट की पुष्टि करें`,
+        chatTitle: `एआई कृषि विशेषज्ञ सहायक`,
+        chatSub: `आपकी सक्रिय फसल, विकास चरण, मिट्टी और स्थानीय मौसम पर आधारित सलाह।`,
+        chatPlaceholder: `बुवाई, खाद, सिंचाई या कीटों के बारे में पूछें…`,
+        chatInputLabel: `आपका कृषि प्रश्न`,
+        chatSendBtn: `प्रश्न भेजें`,
+        chatClearBtn: `चैट साफ़ करें`,
+        chatGreeting: `नमस्ते! मैं आपका एग्रीस्मार्ट कृषि विशेषज्ञ हूँ। मुझसे {crop}, {stage}, {season} मौसम या मिट्टी की देखभाल के बारे में पूछें।`,
+        quickPrompts: [
+          `अभी कितनी एन-पी-के खाद डालें?`,
+          `इस मौसम में सिंचाई कैसे करें?`,
+          `किन कीटों की निगरानी करें?`,
+          `क्या मेरी मिट्टी इस फसल के लिए सही है?`
+        ],
+        settingsTitle: `खेत प्रोफ़ाइल और प्राथमिकताएँ`,
+        settingsSub: `बदलाव तुरंत सभी स्क्रीन पर लागू होते हैं और आपके सत्र में सुरक्षित रहते हैं।`,
+        farmerNameLabel: `किसान / खेत का नाम`,
+        soilTypeLabel: `प्रमुख मिट्टी का प्रकार`,
+        alertsHeading: `सलाह अलर्ट`,
+        alertRain: `भारी वर्षा और पाला चेतावनी`,
+        alertPest: `क्षेत्रीय कीट व झुलसा अलर्ट`,
+        alertFert: `चरण उर्वरक अनुस्मारक`,
+        saveSettingsBtn: `प्राथमिकताएँ सहेजें`,
+        settingsSavedMsg: `प्राथमिकताएँ सहेजी गईं और सभी दृश्यों पर लागू की गईं।`,
+        resetAppBtn: `सभी सहेजा डेटा रीसेट करें`,
+        resetConfirmMsg: `पूर्ण रीसेट की पुष्टि के लिए फिर क्लिक करें`,
+        authTitle: `किसान लॉगिन और पंजीकरण`,
+        authSub: `फसल अनुकूलता और अलर्ट व्यक्तिगत करने के लिए साइन इन या पंजीकरण करें।`,
+        tabLogin: `साइन इन`,
+        tabRegister: `नया पंजीकरण`,
+        phoneEmailLabel: `मोबाइल नंबर या ईमेल`,
+        passLabel: `पासकोड`,
+        loginBtn: `खेत में प्रवेश करें`,
+        registerBtn: `किसान प्रोफ़ाइल बनाएँ`,
+        signOutBtn: `साइन आउट`,
+        authSuccessLogin: `वापसी पर स्वागत है! आपकी खेत प्रोफ़ाइल सक्रिय है।`,
+        authSuccessReg: `खेत प्रोफ़ाइल सफलतापूर्वक बनाई गई।`,
+        authErrEmpty: `जारी रखने के लिए कृपया नाम और मोबाइल/ईमेल दर्ज करें।`,
+        selectCropsHeading: `सक्रिय खेत फसलें चुनें`,
+        sourcesNote: `कृषि फसल कैलेंडर अनुसंधान पर आधारित (वीपीएल एग्रो, गरुड़ इम्प्लीमेंट्स, बागवानी तकनीक संस्थान, फार्मोनॉट)।`
+      },
+      es: {
+        kicker: `Almanaque Agronómico Estacional`,
+        title: `Asesoría Agrícola AgriSmart`,
+        subtitle: `Cuidado por etapas del cultivo, alineación climática estacional y guía multilingüe.`,
+        langLabel: `Idioma`,
+        locLabel: `Ubicación de la Finca`,
+        navDash: `Panel`,
+        navCrops: `Catálogo`,
+        navRoadmap: `Etapas`,
+        navChat: `Agrónomo IA`,
+        navSettings: `Ajustes`,
+        navAuth: `Cuenta`,
+        signedInAs: `Agricultor`,
+        guestMode: `Perfil Invitado`,
+        seasonLabel: `Temporada Activa`,
+        phenologyTitle: `Ciclo Anual del Cultivo`,
+        prepLegend: `Preparación y Siembra`,
+        peakLegend: `Crecimiento y Cosecha`,
+        months: [`E`, `F`, `M`, `A`, `M`, `J`, `J`, `A`, `S`, `O`, `N`, `D`],
+        tempLabel: `Temperatura`,
+        rainLabel: `Prob. de Lluvia`,
+        humidLabel: `Humedad`,
+        soilMoistLabel: `Humedad del Suelo`,
+        weatherAdviceTitle: `Clima Estacional y Aviso de Campo`,
+        activeCropTitle: `Cultivo Activo`,
+        stageProgressLabel: `Progreso de Tareas`,
+        openRoadmapBtn: `Ver Guía de Etapas`,
+        askAiBtn: `Consultar Agrónomo IA`,
+        exportBtn: `Exportar Plan (CSV)`,
+        exportDone: `Plan de campo CSV descargado.`,
+        savedCropsLabel: `Cultivos Guardados`,
+        catalogueTitle: `Catálogo y Compatibilidad`,
+        catalogueSub: `Filtra cultivos por temporada o necesidad hídrica y elige tu cultivo activo.`,
+        filterAll: `Todas las Temporadas`,
+        waterLabel: `Demanda Hídrica`,
+        soilMatchLabel: `Suelo Óptimo`,
+        durationLabel: `Duración`,
+        daysUnit: `días`,
+        compatibilityLabel: `Ajuste Local`,
+        fitHigh: `Ajuste Óptimo`,
+        fitMedium: `Ajuste Moderado`,
+        selectCropBtn: `Activar Cultivo`,
+        activeBadge: `Activo`,
+        saveCropBtn: `Guardar en Finca`,
+        savedBadge: `Guardado`,
+        roadmapTitle: `Hoja de Ruta por Etapas`,
+        roadmapSub: `Sigue listas de tareas, dosis N-P-K, riego y prevención fitosanitaria por etapa.`,
+        tasksTitle: `Lista de Tareas de Campo`,
+        npkTitle: `Programa N-P-K`,
+        irrigationTitle: `Guía de Riego`,
+        pestTitle: `Control Preventivo de Plagas`,
+        nutrientCol: `Nutriente / Insumo`,
+        doseCol: `Dosis Recomendada`,
+        timingCol: `Momento`,
+        resetStageBtn: `Reiniciar Etapa`,
+        confirmResetBtn: `Confirmar Reinicio`,
+        chatTitle: `Asistente Agrónomo IA`,
+        chatSub: `Consejos contextuales según tu cultivo activo, etapa, suelo y pronóstico local.`,
+        chatPlaceholder: `Pregunta sobre siembra, fertilizante, riego o plagas…`,
+        chatInputLabel: `Tu Consulta Agronómica`,
+        chatSendBtn: `Enviar Consulta`,
+        chatClearBtn: `Limpiar Chat`,
+        chatGreeting: `¡Hola! Soy tu Agrónomo AgriSmart. Pregúntame sobre {crop}, {stage}, clima {season} o manejo del suelo.`,
+        quickPrompts: [
+          `¿Qué dosis de N-P-K aplicar ahora?`,
+          `¿Cómo regar con este pronóstico?`,
+          `¿Qué plagas debo vigilar?`,
+          `¿Es adecuado mi tipo de suelo?`
+        ],
+        settingsTitle: `Perfil de Finca y Preferencias`,
+        settingsSub: `Los cambios se aplican al instante en toda la aplicación y se guardan en tu sesión.`,
+        farmerNameLabel: `Nombre del Agricultor / Finca`,
+        soilTypeLabel: `Tipo de Suelo Principal`,
+        alertsHeading: `Alertas de Campo`,
+        alertRain: `Avisos de lluvia intensa y heladas`,
+        alertPest: `Alertas regionales de plagas`,
+        alertFert: `Recordatorios de fertilización`,
+        saveSettingsBtn: `Guardar Preferencias`,
+        settingsSavedMsg: `Preferencias guardadas y aplicadas.`,
+        resetAppBtn: `Restablecer Datos`,
+        resetConfirmMsg: `Pulsa otra vez para confirmar`,
+        authTitle: `Acceso y Registro de Finca`,
+        authSub: `Inicia sesión o registra tu finca para personalizar compatibilidad y alertas.`,
+        tabLogin: `Iniciar Sesión`,
+        tabRegister: `Registrar Finca`,
+        phoneEmailLabel: `Teléfono o Correo`,
+        passLabel: `Código de Acceso`,
+        loginBtn: `Entrar a la Finca`,
+        registerBtn: `Crear Perfil`,
+        signOutBtn: `Cerrar Sesión`,
+        authSuccessLogin: `¡Bienvenido de nuevo! Tu perfil agrícola está activo.`,
+        authSuccessReg: `Perfil de finca creado y personalizado.`,
+        authErrEmpty: `Ingresa tu nombre y teléfono o correo para continuar.`,
+        selectCropsHeading: `Selecciona Cultivos Activos`,
+        sourcesNote: `Basado en investigación de calendarios agrícolas (VPL Agro, Garud Implements, Institute of Horticulture Tech, Farmonaut).`
+      },
+      fr: {
+        kicker: `Almanach Agronomique Saisonnier`,
+        title: `Conseil Agricole AgriSmart`,
+        subtitle: `Suivi cultural étape par étape, adaptation climatique et conseils multilingues.`,
+        langLabel: `Langue`,
+        locLabel: `Localisation`,
+        navDash: `Tableau de bord`,
+        navCrops: `Catalogue`,
+        navRoadmap: `Phases`,
+        navChat: `Agronome IA`,
+        navSettings: `Paramètres`,
+        navAuth: `Compte`,
+        signedInAs: `Agriculteur`,
+        guestMode: `Profil Invité`,
+        seasonLabel: `Saison Active`,
+        phenologyTitle: `Cycle Annuel de Culture`,
+        prepLegend: `Préparation et Semis`,
+        peakLegend: `Croissance et Récolte`,
+        months: [`J`, `F`, `M`, `A`, `M`, `J`, `J`, `A`, `S`, `O`, `N`, `D`],
+        tempLabel: `Température`,
+        rainLabel: `Risque de Pluie`,
+        humidLabel: `Humidité`,
+        soilMoistLabel: `Humidité du Sol`,
+        weatherAdviceTitle: `Météo Saisonnière et Conseil Terrain`,
+        activeCropTitle: `Culture Active`,
+        stageProgressLabel: `Avancement de l'Étape`,
+        openRoadmapBtn: `Ouvrir les Étapes`,
+        askAiBtn: `Consulter l'Agronome IA`,
+        exportBtn: `Exporter le Plan (CSV)`,
+        exportDone: `Plan cultural CSV téléchargé.`,
+        savedCropsLabel: `Cultures Enregistrées`,
+        catalogueTitle: `Catalogue et Compatibilité`,
+        catalogueSub: `Filtrez selon la saison ou le besoin en eau et choisissez votre culture active.`,
+        filterAll: `Toutes Saisons`,
+        waterLabel: `Besoin en Eau`,
+        soilMatchLabel: `Sol Idéal`,
+        durationLabel: `Durée`,
+        daysUnit: `jours`,
+        compatibilityLabel: `Adaptation Locale`,
+        fitHigh: `Accord Optimal`,
+        fitMedium: `Accord Modéré`,
+        selectCropBtn: `Activer la Culture`,
+        activeBadge: `Active`,
+        saveCropBtn: `Enregistrer`,
+        savedBadge: `Enregistrée`,
+        roadmapTitle: `Feuille de Route des Stades`,
+        roadmapSub: `Listes de tâches, apports N-P-K, irrigation et prévention phytosanitaire par stade.`,
+        tasksTitle: `Tâches de Terrain`,
+        npkTitle: `Calendrier N-P-K`,
+        irrigationTitle: `Conduite de l'Irrigation`,
+        pestTitle: `Prévention Maladies et Ravageurs`,
+        nutrientCol: `Nutriment / Intrant`,
+        doseCol: `Dose Conseillée`,
+        timingCol: `Période`,
+        resetStageBtn: `Réinitialiser l'Étape`,
+        confirmResetBtn: `Confirmer`,
+        chatTitle: `Assistant Agronome IA`,
+        chatSub: `Conseils contextuels basés sur la culture, le stade, le sol et la météo locale.`,
+        chatPlaceholder: `Posez une question sur le semis, N-P-K, l'eau ou les ravageurs…`,
+        chatInputLabel: `Votre Question Agronomique`,
+        chatSendBtn: `Envoyer`,
+        chatClearBtn: `Effacer`,
+        chatGreeting: `Bonjour ! Je suis votre Agronome AgriSmart. Interrogez-moi sur {crop}, {stage}, la saison {season} ou le sol.`,
+        quickPrompts: [
+          `Quelle dose N-P-K appliquer maintenant ?`,
+          `Comment irriguer avec cette météo ?`,
+          `Quels ravageurs surveiller ?`,
+          `Mon sol convient-il à cette culture ?`
+        ],
+        settingsTitle: `Profil de Ferme et Préférences`,
+        settingsSub: `Les réglages s'appliquent immédiatement à tout l'écran et sont sauvegardés.`,
+        farmerNameLabel: `Nom de l'Exploitant / Ferme`,
+        soilTypeLabel: `Type de Sol Principal`,
+        alertsHeading: `Alertes Terrain`,
+        alertRain: `Alertes fortes pluies et gel`,
+        alertPest: `Alertes régionales ravageurs`,
+        alertFert: `Rappels de fertilisation`,
+        saveSettingsBtn: `Enregistrer`,
+        settingsSavedMsg: `Préférences enregistrées et appliquées.`,
+        resetAppBtn: `Réinitialiser Tout`,
+        resetConfirmMsg: `Cliquer encore pour confirmer`,
+        authTitle: `Connexion et Inscription`,
+        authSub: `Connectez-vous ou créez un profil de ferme pour personnaliser vos conseils.`,
+        tabLogin: `Connexion`,
+        tabRegister: `Inscription`,
+        phoneEmailLabel: `Téléphone ou E-mail`,
+        passLabel: `Code d'accès`,
+        loginBtn: `Accéder à la Ferme`,
+        registerBtn: `Créer le Profil`,
+        signOutBtn: `Déconnexion`,
+        authSuccessLogin: `Bon retour ! Votre profil agricole est actif.`,
+        authSuccessReg: `Profil de ferme créé et personnalisé.`,
+        authErrEmpty: `Veuillez saisir votre nom et téléphone ou e-mail.`,
+        selectCropsHeading: `Cultures Suivies`,
+        sourcesNote: `Fondé sur la recherche de calendriers culturaux (VPL Agro, Garud Implements, Institute of Horticulture Tech, Farmonaut).`
+      },
+      sw: {
+        kicker: `Kalenda ya Kilimo ya Msimu`,
+        title: `Ushauri wa Shamba AgriSmart`,
+        subtitle: `Mwongozo wa hatua kwa hatua wa mazao, hali ya hewa ya msimu, na ushauri wa lugha nyingi.`,
+        langLabel: `Lugha`,
+        locLabel: `Eneo la Shamba`,
+        navDash: `Dashibodi`,
+        navCrops: `Orodha ya Mazao`,
+        navRoadmap: `Hatua za Ukuaji`,
+        navChat: `Mtaalamu wa AI`,
+        navSettings: `Mipangilio`,
+        navAuth: `Akaunti`,
+        signedInAs: `Mkulima`,
+        guestMode: `Wasifu wa Mgeni`,
+        seasonLabel: `Msimu Unaotumika`,
+        phenologyTitle: `Mzunguko wa Miezi 12`,
+        prepLegend: `Maandalizi na Kupanda`,
+        peakLegend: `Ukuaji na Mavuno`,
+        months: [`J`, `F`, `M`, `A`, `M`, `J`, `J`, `A`, `S`, `O`, `N`, `D`],
+        tempLabel: `Joto`,
+        rainLabel: `Uwezekano wa Mvua`,
+        humidLabel: `Unyevunyevu`,
+        soilMoistLabel: `Unyevu wa Udongo`,
+        weatherAdviceTitle: `Hali ya Hewa na Ushauri wa Shamba`,
+        activeCropTitle: `Zao Linalofuatiliwa`,
+        stageProgressLabel: `Maendeleo ya Kazi`,
+        openRoadmapBtn: `Fungua Hatua za Zao`,
+        askAiBtn: `Uliza Mtaalamu wa AI`,
+        exportBtn: `Pakua Mpango (CSV)`,
+        exportDone: `Mpango wa shamba wa CSV umepakuliwa.`,
+        savedCropsLabel: `Mazao Yaliyohifadhiwa`,
+        catalogueTitle: `Orodha ya Mazao na Ulinganifu`,
+        catalogueSub: `Chuja mazao kwa msimu au mahitaji ya maji na uchague zao la kufuatilia.`,
+        filterAll: `Misimu Yote`,
+        waterLabel: `Mahitaji ya Maji`,
+        soilMatchLabel: `Udongo Bora`,
+        durationLabel: `Muda`,
+        daysUnit: `siku`,
+        compatibilityLabel: `Ufaafu wa Eneo`,
+        fitHigh: `Ulinganifu Bora`,
+        fitMedium: `Ulinganifu wa Kati`,
+        selectCropBtn: `Chagua Zao Hili`,
+        activeBadge: `Zao Kuu`,
+        saveCropBtn: `Hifadhi Shambani`,
+        savedBadge: `Imehifadhiwa`,
+        roadmapTitle: `Mwongozo wa Hatua za Ukuaji`,
+        roadmapSub: `Fuata orodha ya kazi, ratiba ya mbolea N-P-K, umwagiliaji na udhibiti wa wadudu.`,
+        tasksTitle: `Orodha ya Kazi za Shamba`,
+        npkTitle: `Ratiba ya Mbolea N-P-K`,
+        irrigationTitle: `Mwongozo wa Umwagiliaji`,
+        pestTitle: `Kinga ya Wadudu na Magonjwa`,
+        nutrientCol: `Kirutubisho`,
+        doseCol: `Kipimo Kinachopendekezwa`,
+        timingCol: `Muda wa Kuweka`,
+        resetStageBtn: `Weka Upya Hatua`,
+        confirmResetBtn: `Thibitisha`,
+        chatTitle: `Msaidizi wa Kilimo wa AI`,
+        chatSub: `Ushauri unaozingatia zao lako, hatua ya ukuaji, udongo na utabiri wa hali ya hewa.`,
+        chatPlaceholder: `Uliza kuhusu kupanda, mbolea, umwagiliaji au wadudu…`,
+        chatInputLabel: `Swali Lako la Kilimo`,
+        chatSendBtn: `Tuma Swali`,
+        chatClearBtn: `Futa Mazungumzo`,
+        chatGreeting: `Habari! Mimi ni Mtaalamu wako wa AgriSmart. Niulize kuhusu {crop}, {stage}, hali ya {season}, au udongo.`,
+        quickPrompts: [
+          `Niweke kiasi gani cha N-P-K sasa?`,
+          `Nimwagilieje katika hali hii ya hewa?`,
+          `Nichunguze wadudu gani sasa?`,
+          `Je, udongo wangu unafaa kwa zao hili?`
+        ],
+        settingsTitle: `Wasifu wa Shamba na Mapendeleo`,
+        settingsSub: `Mabadiliko yanatumika mara moja kila mahali na kuhifadhiwa kwenye kipindi chako.`,
+        farmerNameLabel: `Jina la Mkulima / Shamba`,
+        soilTypeLabel: `Aina Kuu ya Udongo`,
+        alertsHeading: `Arifa za Ushauri`,
+        alertRain: `Onyo la mvua kubwa na baridi`,
+        alertPest: `Arifa za wadudu na magonjwa`,
+        alertFert: `Ukumbusho wa kuweka mbolea`,
+        saveSettingsBtn: `Hifadhi Mapendeleo`,
+        settingsSavedMsg: `Mapendeleo yamehifadhiwa na kutumika.`,
+        resetAppBtn: `Futa Data Yote`,
+        resetConfirmMsg: `Bonyeza tena kuthibitisha`,
+        authTitle: `Kuingia na Usajili wa Mkulima`,
+        authSub: `Ingia au sajili shamba lako ili kubinafsisha ufaafu wa mazao na arifa.`,
+        tabLogin: `Ingia`,
+        tabRegister: `Sajili Shamba`,
+        phoneEmailLabel: `Namba ya Simu au Barua Pepe`,
+        passLabel: `Neno la Siri`,
+        loginBtn: `Ingia Shambani`,
+        registerBtn: `Fungua Wasifu`,
+        signOutBtn: `Toka`,
+        authSuccessLogin: `Karibu tena! Wasifu wako wa shamba uko tayari.`,
+        authSuccessReg: `Wasifu wa shamba umesajiliwa kikamilifu.`,
+        authErrEmpty: `Tafadhali weka jina na simu au barua pepe kuendelea.`,
+        selectCropsHeading: `Chagua Mazao ya Shamba`,
+        sourcesNote: `Imetokana na utafiti wa kalenda za mazao (VPL Agro, Garud Implements, Institute of Horticulture Tech, Farmonaut).`
+      },
+      te: {
+        kicker: `కాలానుగుణ వ్యవసాయ పంచాంగం`,
+        title: `అగ్రిస్మార్ట్ పంట సలహాదారు`,
+        subtitle: `దశలవారీ పంట సంరక్షణ, కాలానుగుణ వాతావరణ సమన్వయం మరియు బహుభాషా వ్యవసాయ మార్గదర్శకం.`,
+        langLabel: `భాష`,
+        locLabel: `పొలం ప్రాంతం`,
+        navDash: `డ్యాష్‌బోర్డ్`,
+        navCrops: `పంటల జాబితా`,
+        navRoadmap: `పెరుగుదల దశలు`,
+        navChat: `AI వ్యవసాయ నిపుణుడు`,
+        navSettings: `సెట్టింగ్‌లు`,
+        navAuth: `రైతు ఖాతా`,
+        signedInAs: `రైతు`,
+        guestMode: `అతిథి ప్రొఫైల్`,
+        seasonLabel: `ప్రస్తుత సీజన్`,
+        phenologyTitle: `12-నెలల పంట చక్రం`,
+        prepLegend: `సిద్ధత & విత్తడం`,
+        peakLegend: `పెరుగుదల & కోత`,
+        months: [`జ`, `ఫి`, `మా`, `ఏ`, `మే`, `జూ`, `జు`, `ఆ`, `సె`, `అ`, `న`, `డి`],
+        tempLabel: `ఉష్ణోగ్రత`,
+        rainLabel: `వర్షపు అవకాశం`,
+        humidLabel: `తేమ శాతం`,
+        soilMoistLabel: `నేల తేమ`,
+        weatherAdviceTitle: `సీజనల్ వాతావరణం & పొలం సలహా`,
+        activeCropTitle: `ప్రస్తుత పంట`,
+        stageProgressLabel: `దశ పనుల పురోగతి`,
+        openRoadmapBtn: `దశల మార్గదర్శి తెరవండి`,
+        askAiBtn: `AI నిపుణుడిని అడగండి`,
+        exportBtn: `పంట ప్రణాళిక డౌన్‌లోడ్ (CSV)`,
+        exportDone: `పొలం సలహా CSV డౌన్‌లోడ్ అయింది.`,
+        savedCropsLabel: `సేవ్ చేసిన పంటలు`,
+        catalogueTitle: `పంటల జాబితా & అనుకూలత`,
+        catalogueSub: `సీజన్ మరియు నీటి అవసరం ఆధారంగా పంటలను చూసి మీ పంటను ఎంచుకోండి.`,
+        filterAll: `అన్ని సీజన్లు`,
+        waterLabel: `నీటి అవసరం`,
+        soilMatchLabel: `తగిన నేల`,
+        durationLabel: `కాలపరిమితి`,
+        daysUnit: `రోజులు`,
+        compatibilityLabel: `ప్రాంత అనుకూలత`,
+        fitHigh: `ఉత్తమ అనుకూలత`,
+        fitMedium: `మధ్యస్థ అనుకూలత`,
+        selectCropBtn: `ప్రస్తుత పంటగా ఎంచుకోండి`,
+        activeBadge: `ప్రస్తుత పంట`,
+        saveCropBtn: `పొలంలో సేవ్ చేయండి`,
+        savedBadge: `సేవ్ అయింది`,
+        roadmapTitle: `పంట పెరుగుదల దశల మార్గదర్శి`,
+        roadmapSub: `ప్రతి దశకు పనుల జాబితా, N-P-K ఎరువుల షెడ్యూల్, నీటిపారుదల మరియు తెగుళ్ల నివారణ పాటించండి.`,
+        tasksTitle: `పొలం పనుల జాబితా`,
+        npkTitle: `N-P-K ఎరువుల షెడ్యూల్`,
+        irrigationTitle: `నీటిపారుదల మార్గదర్శి`,
+        pestTitle: `తెగుళ్లు & పురుగుల నివారణ`,
+        nutrientCol: `పోషకం / ఎరువు`,
+        doseCol: `సిఫార్సు మోతాదు`,
+        timingCol: `వేయాల్సిన సమయం`,
+        resetStageBtn: `దశ పనులు రీసెట్ చేయండి`,
+        confirmResetBtn: `నిర్ధారించండి`,
+        chatTitle: `AI వ్యవసాయ నిపుణుడు`,
+        chatSub: `మీ పంట, పెరుగుదల దశ, నేల మరియు స్థానిక వాతావరణం ఆధారంగా తక్షణ సలహా.`,
+        chatPlaceholder: `విత్తడం, ఎరువులు, నీరు లేదా పురుగుల గురించి అడగండి…`,
+        chatInputLabel: `మీ వ్యవసాయ ప్రశ్న`,
+        chatSendBtn: `ప్రశ్న పంపండి`,
+        chatClearBtn: `చాట్ క్లియర్`,
+        chatGreeting: `నమస్కారం! నేను మీ అగ్రిస్మార్ట్ నిపుణుడిని. {crop}, {stage}, {season} వాతావరణం లేదా నేల సంరక్షణ గురించి అడగండి.`,
+        quickPrompts: [
+          `ఇప్పుడు ఎంత N-P-K ఎరువు వేయాలి?`,
+          `ఈ వాతావరణంలో నీరు ఎలా పెట్టాలి?`,
+          `ఏ పురుగులను గమనించాలి?`,
+          `ఈ నేల ఈ పంటకు అనుకూలమా?`
+        ],
+        settingsTitle: `పొలం ప్రొఫైల్ & ప్రాధాన్యతలు`,
+        settingsSub: `మార్పులు వెంటనే అన్ని పేజీలలో వర్తిస్తాయి మరియు సెషన్‌లో నిల్వ ఉంటాయి.`,
+        farmerNameLabel: `రైతు / పొలం పేరు`,
+        soilTypeLabel: `ప్రధాన నేల రకం`,
+        alertsHeading: `సలహా హెచ్చరికలు`,
+        alertRain: `భారీ వర్షం & చలి హెచ్చరికలు`,
+        alertPest: `ప్రాంతీయ తెగుళ్ల హెచ్చరికలు`,
+        alertFert: `దశలవారీ ఎరువుల రిమైండర్లు`,
+        saveSettingsBtn: `మార్పులు సేవ్ చేయండి`,
+        settingsSavedMsg: `ప్రాధాన్యతలు సేవ్ చేయబడి, అమలు చేయబడ్డాయి.`,
+        resetAppBtn: `మొత్తం డేటా రీసెట్`,
+        resetConfirmMsg: `నిర్ధారించడానికి మళ్లీ క్లిక్ చేయండి`,
+        authTitle: `రైతు లాగిన్ & నమోదు`,
+        authSub: `పంట అనుకూలత మరియు హెచ్చరికల కోసం సైన్ ఇన్ లేదా నమోదు చేయండి.`,
+        tabLogin: `సైన్ ఇన్`,
+        tabRegister: `నమోదు`,
+        phoneEmailLabel: `మొబైల్ నంబర్ లేదా ఇమెయిల్`,
+        passLabel: `పాస్‌కోడ్`,
+        loginBtn: `ఖాతాలోకి ప్రవేశించండి`,
+        registerBtn: `పొలం ప్రొఫైల్ సృష్టించండి`,
+        signOutBtn: `సైన్ అవుట్`,
+        authSuccessLogin: `తిరిగి స్వాగతం! మీ పొలం ప్రొఫైల్ సిద్ధంగా ఉంది.`,
+        authSuccessReg: `పొలం ప్రొఫైల్ విజయవంతంగా రూపొందించబడింది.`,
+        authErrEmpty: `కొనసాగడానికి దయచేసి పేరు మరియు మొబైల్/ఇమెయిల్ నమోదు చేయండి.`,
+        selectCropsHeading: `పొలం పంటలను ఎంచుకోండి`,
+        sourcesNote: `వ్యవసాయ పంట క్యాలెండర్ పరిశోధనపై ఆధారితం (VPL Agro, Garud Implements, Institute of Horticulture Tech, Farmonaut).`
+      },
+      mr: {
+        kicker: `हंगामी कृषी पंचांग`,
+        title: `अ‍ॅग्रीस्मार्ट शेती सल्लागार`,
+        subtitle: `टप्प्याटप्प्याने पीक काळजी, हंगामी हवामान जुळवून घेणे आणि बहुभाषिक शेती मार्गदर्शन.`,
+        langLabel: `भाषा`,
+        locLabel: `शेताचे ठिकाण`,
+        navDash: `डॅशबोर्ड`,
+        navCrops: `पीक सूची`,
+        navRoadmap: `वाढीचे टप्पे`,
+        navChat: `AI कृषी तज्ज्ञ`,
+        navSettings: `सेटिंग्ज`,
+        navAuth: `शेतकरी खाते`,
+        signedInAs: `शेतकरी`,
+        guestMode: `पाहुणे प्रोफाइल`,
+        seasonLabel: `सक्रिय हंगाम`,
+        phenologyTitle: `१२-माही पीक चक्र`,
+        prepLegend: `मशागत व पेरणी`,
+        peakLegend: `वाढ व काढणी`,
+        months: [`जा`, `फे`, `मा`, `ए`, `मे`, `जू`, `जु`, `ऑ`, `स`, `ऑ`, `नो`, `डि`],
+        tempLabel: `तापमान`,
+        rainLabel: `पावसाची शक्यता`,
+        humidLabel: `आर्द्रता`,
+        soilMoistLabel: `मातीतील ओलावा`,
+        weatherAdviceTitle: `हंगामी हवामान आणि शेत सल्ला`,
+        activeCropTitle: `सक्रिय पीक`,
+        stageProgressLabel: `टप्पा कार्य प्रगती`,
+        openRoadmapBtn: `टप्पा मार्गदर्शक उघडा`,
+        askAiBtn: `AI तज्ज्ञाला विचारा`,
+        exportBtn: `शेत नियोजन डाउनलोड (CSV)`,
+        exportDone: `शेत सल्ला CSV डाउनलोड झाली.`,
+        savedCropsLabel: `जतन केलेली पिके`,
+        catalogueTitle: `पीक सूची आणि सुसंगतता`,
+        catalogueSub: `हंगाम आणि पाण्याच्या गरजेनुसार पिके निवडा आणि सक्रिय पीक ठरवा.`,
+        filterAll: `सर्व हंगाम`,
+        waterLabel: `पाण्याची गरज`,
+        soilMatchLabel: `योग्य माती`,
+        durationLabel: `कालावधी`,
+        daysUnit: `दिवस`,
+        compatibilityLabel: `परिसर सुसंगतता`,
+        fitHigh: `उत्तम जुळणी`,
+        fitMedium: `मध्यम जुळणी`,
+        selectCropBtn: `सक्रिय पीक निवडा`,
+        activeBadge: `सक्रिय पीक`,
+        saveCropBtn: `शेतात जतन करा`,
+        savedBadge: `जतन केलेले`,
+        roadmapTitle: `पीक वाढीचे टप्पे`,
+        roadmapSub: `प्रत्येक टप्प्यासाठी कामांची यादी, N-P-K खत वेळापत्रक, सिंचन आणि कीड नियंत्रण पाळा.`,
+        tasksTitle: `शेत कामांची यादी`,
+        npkTitle: `N-P-K खत वेळापत्रक`,
+        irrigationTitle: `सिंचन मार्गदर्शन`,
+        pestTitle: `रोग व कीड प्रतिबंध`,
+        nutrientCol: `पोषकद्रव्य / घटक`,
+        doseCol: `शिफारस प्रमाण`,
+        timingCol: `देण्याची वेळ`,
+        resetStageBtn: `टप्पा कामे रीसेट करा`,
+        confirmResetBtn: `रीसेट निश्चित करा`,
+        chatTitle: `AI कृषी तज्ज्ञ सहाय्यक`,
+        chatSub: `तुमचे सक्रिय पीक, टप्पा, माती आणि स्थानिक हवामानावर आधारित अचूक सल्ला.`,
+        chatPlaceholder: `पेरणी, खते, पाणी किंवा किडींबद्दल विचारा…`,
+        chatInputLabel: `तुमचा शेती प्रश्न`,
+        chatSendBtn: `प्रश्न पाठवा`,
+        chatClearBtn: `चॅट पुसा`,
+        chatGreeting: `नमस्कार! मी तुमचा अ‍ॅग्रीस्मार्ट कृषी तज्ज्ञ आहे. {crop}, {stage}, {season} हवामान किंवा मातीची काळजी याबद्दल विचारा.`,
+        quickPrompts: [
+          `आता किती N-P-K खत द्यावे?`,
+          `या हवामानात सिंचन कसे करावे?`,
+          `कोणत्या किडींची तपासणी करावी?`,
+          `माझी माती या पिकासाठी योग्य आहे का?`
+        ],
+        settingsTitle: `शेत प्रोफाइल आणि प्राधान्ये`,
+        settingsSub: `बदल लगेच सर्व स्क्रीनवर लागू होतात आणि सत्रात जतन राहतात.`,
+        farmerNameLabel: `शेतकरी / शेताचे नाव`,
+        soilTypeLabel: `मुख्य मातीचा प्रकार`,
+        alertsHeading: `सल्ला सूचना`,
+        alertRain: `मुसळधार पाऊस व थंडीचा इशारा`,
+        alertPest: `प्रादेशिक कीड व करपा सूचना`,
+        alertFert: `टप्प्यानुसार खत आठवण`,
+        saveSettingsBtn: `प्राधान्ये जतन करा`,
+        settingsSavedMsg: `प्राधान्ये जतन केली आणि लागू केली.`,
+        resetAppBtn: `सर्व जतन डेटा रीसेट करा`,
+        resetConfirmMsg: `पुष्टीसाठी पुन्हा क्लिक करा`,
+        authTitle: `शेतकरी लॉगिन आणि नोंदणी`,
+        authSub: `पीक सुसंगतता आणि सूचना वैयक्तिक करण्यासाठी साइन इन किंवा नोंदणी करा.`,
+        tabLogin: `साइन इन`,
+        tabRegister: `नोंदणी करा`,
+        phoneEmailLabel: `मोबाईल क्रमांक किंवा ईमेल`,
+        passLabel: `पासकोड`,
+        loginBtn: `शेतात प्रवेश करा`,
+        registerBtn: `प्रोफाइल तयार करा`,
+        signOutBtn: `साइन आउट`,
+        authSuccessLogin: `पुन्हा स्वागत आहे! तुमचे शेत प्रोफाइल सक्रिय आहे.`,
+        authSuccessReg: `शेत प्रोफाइल यशस्वीरित्या तयार केले.`,
+        authErrEmpty: `पुढे जाण्यासाठी कृपया नाव आणि मोबाईल/ईमेल भरा.`,
+        selectCropsHeading: `सक्रिय शेती पिके निवडा`,
+        sourcesNote: `कृषी पीक दिनदर्शिका संशोधनावर आधारित (VPL Agro, Garud Implements, Institute of Horticulture Tech, Farmonaut).`
+      },
+      vi: {
+        kicker: `Nông Lịch Theo Mùa Vụ`,
+        title: `Tư Vấn Canh Tác AgriSmart`,
+        subtitle: `Chăm sóc cây trồng theo từng giai đoạn, đồng bộ thời tiết mùa vụ và hỗ trợ đa ngôn ngữ.`,
+        langLabel: `Ngôn ngữ`,
+        locLabel: `Vị trí Trang trại`,
+        navDash: `Tổng quan`,
+        navCrops: `Danh mục Cây`,
+        navRoadmap: `Giai đoạn Sinh trưởng`,
+        navChat: `Chuyên gia AI`,
+        navSettings: `Cài đặt`,
+        navAuth: `Tài khoản`,
+        signedInAs: `Nông dân`,
+        guestMode: `Hồ sơ Khách`,
+        seasonLabel: `Mùa vụ Hiện tại`,
+        phenologyTitle: `Chu kỳ Cây trồng 12 Tháng`,
+        prepLegend: `Làm đất & Gieo trồng`,
+        peakLegend: `Sinh trưởng & Thu hoạch`,
+        months: [`T1`, `T2`, `T3`, `T4`, `T5`, `T6`, `T7`, `T8`, `T9`, `T10`, `T11`, `T12`],
+        tempLabel: `Nhiệt độ`,
+        rainLabel: `Xác suất Mưa`,
+        humidLabel: `Độ ẩm Không khí`,
+        soilMoistLabel: `Độ ẩm Đất`,
+        weatherAdviceTitle: `Thời tiết Mùa vụ & Khuyến cáo Đồng ruộng`,
+        activeCropTitle: `Cây trồng Đang theo dõi`,
+        stageProgressLabel: `Tiến độ Công việc`,
+        openRoadmapBtn: `Mở Lộ trình Chăm sóc`,
+        askAiBtn: `Hỏi Chuyên gia AI`,
+        exportBtn: `Xuất Kế hoạch (CSV)`,
+        exportDone: `Đã tải xuống tệp kế hoạch CSV.`,
+        savedCropsLabel: `Cây trồng Đã lưu`,
+        catalogueTitle: `Danh mục Cây trồng & Độ phù hợp`,
+        catalogueSub: `Lọc cây trồng theo mùa vụ hoặc nhu cầu nước và chọn cây cần theo dõi.`,
+        filterAll: `Tất cả Mùa vụ`,
+        waterLabel: `Nhu cầu Nước`,
+        soilMatchLabel: `Đất Phù hợp`,
+        durationLabel: `Chu kỳ`,
+        daysUnit: `ngày`,
+        compatibilityLabel: `Độ phù hợp Vùng`,
+        fitHigh: `Rất phù hợp`,
+        fitMedium: `Phù hợp vừa`,
+        selectCropBtn: `Chọn theo dõi`,
+        activeBadge: `Đang chọn`,
+        saveCropBtn: `Lưu vào Vườn`,
+        savedBadge: `Đã lưu`,
+        roadmapTitle: `Lộ trình Chăm sóc Theo Giai đoạn`,
+        roadmapSub: `Thực hiện danh sách việc làm, lịch bón N-P-K, tưới tiêu và phòng trừ sâu bệnh.`,
+        tasksTitle: `Danh sách Công việc Đồng ruộng`,
+        npkTitle: `Lịch Bón phân N-P-K`,
+        irrigationTitle: `Hướng dẫn Tưới tiêu`,
+        pestTitle: `Phòng ngừa Sâu bệnh`,
+        nutrientCol: `Dinh dưỡng / Vật tư`,
+        doseCol: `Liều lượng Khuyến nghị`,
+        timingCol: `Thời điểm Bón`,
+        resetStageBtn: `Đặt lại Giai đoạn`,
+        confirmResetBtn: `Xác nhận Đặt lại`,
+        chatTitle: `Trợ lý Nông học AI`,
+        chatSub: `Tư vấn theo cây trồng, giai đoạn, loại đất và dự báo thời tiết tại địa phương.`,
+        chatPlaceholder: `Hỏi về gieo trồng, bón phân, tưới nước hoặc sâu bệnh…`,
+        chatInputLabel: `Câu hỏi Nông học`,
+        chatSendBtn: `Gửi Câu hỏi`,
+        chatClearBtn: `Xóa Hội thoại`,
+        chatGreeting: `Xin chào! Tôi là Chuyên gia AgriSmart. Hãy hỏi tôi về {crop}, {stage}, thời tiết vụ {season} hoặc cách chăm sóc đất.`,
+        quickPrompts: [
+          `Cần bón lượng N-P-K nào lúc này?`,
+          `Nên tưới tiêu ra sao với thời tiết này?`,
+          `Cần theo dõi loại sâu bệnh nào?`,
+          `Đất của tôi có hợp với cây này không?`
+        ],
+        settingsTitle: `Hồ sơ Trang trại & Tùy chọn`,
+        settingsSub: `Thay đổi áp dụng ngay cho toàn bộ giao diện và được lưu lại trong phiên làm việc.`,
+        farmerNameLabel: `Tên Nông dân / Trang trại`,
+        soilTypeLabel: `Loại Đất Chính`,
+        alertsHeading: `Cảnh báo Canh tác`,
+        alertRain: `Cảnh báo mưa lớn & rét đậm`,
+        alertPest: `Cảnh báo sâu bệnh khu vực`,
+        alertFert: `Nhắc lịch bón phân theo giai đoạn`,
+        saveSettingsBtn: `Lưu Tùy chọn`,
+        settingsSavedMsg: `Đã lưu và áp dụng tùy chọn trên toàn hệ thống.`,
+        resetAppBtn: `Đặt lại Toàn bộ Dữ liệu`,
+        resetConfirmMsg: `Nhấn lại để xác nhận đặt lại`,
+        authTitle: `Đăng nhập & Đăng ký Nông hộ`,
+        authSub: `Đăng nhập hoặc tạo hồ sơ trang trại để cá nhân hóa khuyến cáo cây trồng.`,
+        tabLogin: `Đăng nhập`,
+        tabRegister: `Đăng ký`,
+        phoneEmailLabel: `Số điện thoại hoặc Email`,
+        passLabel: `Mã bảo mật`,
+        loginBtn: `Vào Trang trại`,
+        registerBtn: `Tạo Hồ sơ`,
+        signOutBtn: `Đăng xuất`,
+        authSuccessLogin: `Chào mừng trở lại! Hồ sơ trang trại đã sẵn sàng.`,
+        authSuccessReg: `Đã tạo và cá nhân hóa hồ sơ trang trại.`,
+        authErrEmpty: `Vui lòng nhập tên và số điện thoại hoặc email.`,
+        selectCropsHeading: `Chọn Cây trồng Trang trại`,
+        sourcesNote: `Tổng hợp từ nghiên cứu lịch thời vụ nông nghiệp (VPL Agro, Garud Implements, Institute of Horticulture Tech, Farmonaut).`
+      }
+    };
+
+    const SEASONS = {
+      kharif: {
+        en: `Kharif (Monsoon)`, hi: `खरीफ (मानसून)`, es: `Kharif (Monzón)`, fr: `Kharif (Mousson)`,
+        sw: `Kharif (Masika)`, te: `ఖరీఫ్ (వర్షాకాలం)`, mr: `खरीप (पावसाळा)`, vi: `Vụ Mùa (Mưa)`
+      },
+      rabi: {
+        en: `Rabi (Winter)`, hi: `रबी (सर्दियाँ)`, es: `Rabi (Invierno)`, fr: `Rabi (Hiver)`,
+        sw: `Rabi (Baridi)`, te: `రబీ (శీతాకాలం)`, mr: `रब्बी (हिवाळा)`, vi: `Vụ Đông Xuân`
+      },
+      zaid: {
+        en: `Zaid (Summer)`, hi: `जायद (गर्मी)`, es: `Zaid (Verano)`, fr: `Zaid (Été)`,
+        sw: `Zaid (Kiangazi)`, te: `జైద్ (వేసవి)`, mr: `उन्हाळी (झैद)`, vi: `Vụ Hè Thu`
+      }
+    };
+
+    const WATER_RATINGS = {
+      high: { en: `High`, hi: `अधिक`, es: `Alta`, fr: `Élevée`, sw: `Juu`, te: `అధికం`, mr: `जास्त`, vi: `Cao` },
+      medium: { en: `Moderate`, hi: `मध्यम`, es: `Moderada`, fr: `Modérée`, sw: `Wastani`, te: `మధ్యస్థం`, mr: `मध्यम`, vi: `Trung bình` },
+      low: { en: `Low`, hi: `कम`, es: `Baja`, fr: `Faible`, sw: `Chini`, te: `తక్కువ`, mr: `कमी`, vi: `Thấp` }
+    };
+
+    const SOILS = [
+      { id: `alluvial`, names: { en: `Alluvial Loam`, hi: `जलोढ़ दोमट`, es: `Franco Aluvial`, fr: `Limon Alluvial`, sw: `Udongo wa Mto`, te: `ఒండ్రు నేల`, mr: `गाळाची दोमट`, vi: `Đất Phù sa` } },
+      { id: `black`, names: { en: `Black Clay (Regur)`, hi: `काली मिट्टी (रेगुर)`, es: `Arcilla Negra`, fr: `Argile Noire`, sw: `Udongo Mweusi`, te: `నల్ల రేగడి నేల`, mr: `काळी कसदार माती`, vi: `Đất Sét đen` } },
+      { id: `red`, names: { en: `Red Sandy Loam`, hi: `लाल बलुई दोमट`, es: `Franco Arenoso Rojo`, fr: `Limon Sableux Rouge`, sw: `Udongo Mwekundu`, te: `ఎర్ర ఇసుక నేల`, mr: `तांबडी वालुकामय`, vi: `Đất Đỏ pha cát` } },
+      { id: `loam`, names: { en: `Well-Drained Loam`, hi: `सुप्रवाहित दोमट`, es: `Franco Drenado`, fr: `Limon Bien Drainé`, sw: `Tifutifu Bora`, te: `సారవంతమైన గరప నేల`, mr: `निचऱ्याची दोमट`, vi: `Đất Thịt thoát nước` } }
+    ];
+
+    const LOCATIONS = [
+      {
+        id: `punjab`,
+        tempC: 24, rainProb: 18, humidity: 58, soilMoist: 62, season: `rabi`,
+        bestSoils: [`alluvial`, `loam`],
+        names: {
+          en: `Ludhiana Plains (Punjab)`, hi: `लुधियाना मैदान (पंजाब)`, es: `Llanuras de Ludhiana`, fr: `Plaines de Ludhiana`,
+          sw: `Uwanda wa Ludhiana`, te: `లూధియానా మైదానం`, mr: `लुधियाना मैदान`, vi: `Đồng bằng Ludhiana`
+        },
+        advisory: {
+          en: `Cool, clear winter mornings favour Rabi tillering. Irrigate lightly at crown-root stage and avoid mid-day spraying.`,
+          hi: `ठंडी, साफ सुबह रबी फसलों के कल्ले निकलने के लिए अनुकूल है। हल्की सिंचाई करें और दोपहर में छिड़काव से बचें।`,
+          es: `Mañanas frescas favorecen el macollamiento Rabi. Riegue ligero y evite pulverizar al mediodía.`,
+          fr: `Matins frais favorables au tallage Rabi. Irriguez légèrement et évitez les traitements à midi.`,
+          sw: `Asubuhi yenye baridi inafaa kuchipua kwa Rabi. Mwagia maji kiasi na epuka kunyunyizia adhuhuri.`,
+          te: `చల్లని శీతాకాలపు ఉదయాలు రబీ పిలకలు రావడానికి అనుకూలం. తేలికపాటి నీరు పెట్టండి.`,
+          mr: `थंड व स्वच्छ सकाळ रब्बी फुटव्यांसाठी पोषक आहे. हलके पाणी द्या आणि दुपारी फवारणी टाळा.`,
+          vi: `Buổi sáng mát trời thuận lợi cho cây vụ Đông Xuân đẻ nhánh. Tưới nhẹ và tránh phun thuốc giữa trưa.`
+        }
+      },
+      {
+        id: `maharashtra`,
+        tempC: 29, rainProb: 32, humidity: 64, soilMoist: 54, season: `kharif`,
+        bestSoils: [`black`, `loam`],
+        names: {
+          en: `Nashik–Deccan Plateau`, hi: `नासिक–दक्कन पठार`, es: `Meseta de Nashik–Decán`, fr: `Plateau de Nashik–Deccan`,
+          sw: `Uwanda wa Juu wa Nashik`, te: `నాసిక్–దక్కన్ పీఠభూమి`, mr: `नाशिक–दख्खन पठार`, vi: `Cao nguyên Nashik–Deccan`
+        },
+        advisory: {
+          en: `Moderate humidity and warm soil suit Kharif cotton, onion, and pulses. Maintain drainage furrows before rain bands arrive.`,
+          hi: `मध्यम नमी और गर्म मिट्टी खरीफ कपास, प्याज व दलहन के लिए उत्तम है। बारिश से पहले जल निकासी नालियाँ साफ रखें।`,
+          es: `Humedad moderada ideal para algodón, cebolla y legumbres Kharif. Mantenga drenajes despejados.`,
+          fr: `Humidité modérée idéale pour coton, oignon et légumineuses Kharif. Dégagez les fossés de drainage.`,
+          sw: `Unyevu wa wastani unafaa pamba, vitunguu na kunde. Safisha mifereji kabla ya mvua.`,
+          te: `మధ్యస్థ తేమ పత్తి, ఉల్లి మరియు పప్పుధాన్యాలకు అనుకూలం. వర్షాలకు ముందు కాలువలు శుభ్రం చేయండి.`,
+          mr: `मध्यम आर्द्रता कापूस, कांदा व कडधान्यांसाठी उत्तम आहे. पावसापूर्वी निचरा चर मोकळे ठेवा.`,
+          vi: `Độ ẩm vừa phải hợp bông, hành và đậu vụ Mùa. Khơi thông rãnh thoát nước trước khi mưa.`
+        }
+      },
+      {
+        id: `telangana`,
+        tempC: 31, rainProb: 45, humidity: 71, soilMoist: 68, season: `kharif`,
+        bestSoils: [`red`, `black`, `alluvial`],
+        names: {
+          en: `Godavari–Deccan Basin`, hi: `गोदावरी–दक्कन बेसिन`, es: `Cuenca Godavari–Decán`, fr: `Bassin Godavari–Deccan`,
+          sw: `Bonde la Godavari`, te: `గోదావరి–దక్కన్ బేసిన్`, mr: `गोदावरी–दख्खन खोरे`, vi: `Lưu vực Godavari`
+        },
+        advisory: {
+          en: `Warm humid air accelerates vegetative canopy growth. Scout rice and tomato fields for leaf folder and early blight after showers.`,
+          hi: `गर्म नम हवा वानस्पतिक वृद्धि तेज करती है। बौछारों के बाद धान और टमाटर में पत्ती मोड़क व झुलसा की जांच करें।`,
+          es: `Aire cálido y húmedo acelera el follaje. Vigile enrollador de hoja y tizón tras las lluvias.`,
+          fr: `Air chaud et humide accélérant le feuillage. Surveillez la tordeuse et le mildiou après les averses.`,
+          sw: `Hewa yenye joto na unyevu inaharakisha majani. Kagua wadudu wa majani baada ya mvua.`,
+          te: `వెచ్చని తేమ గాలి పంట ఎదుగుదలను వేగవంతం చేస్తుంది. వర్షాల తర్వాత ఆకుముడత, ఎండు తెగులు గమనించండి.`,
+          mr: `उबदार दमट हवा शाखीय वाढ वाढवते. पावसानंतर भात व टोमॅटोवर पाने गुंडाळणारी अळी तपासा.`,
+          vi: `Không khí ấm ẩm thúc đẩy phát triển tán lá. Thăm đồng lúa và cà chua sau mưa để ngừa sâu cuốn lá.`
+        }
+      },
+      {
+        id: `mekong`,
+        tempC: 33, rainProb: 62, humidity: 78, soilMoist: 74, season: `zaid`,
+        bestSoils: [`alluvial`, `black`],
+        names: {
+          en: `Tropical Delta Valley`, hi: `उष्णकटिबंधीय डेल्टा घाटी`, es: `Valle del Delta Tropical`, fr: `Vallée du Delta Tropical`,
+          sw: `Bonde la Delta ya Tropiki`, te: `ఉష్ణమండల డెల్టా లోయ`, mr: `उष्णकटिबंधीय डेल्टा खोरे`, vi: `Thung lũng Đồng bằng Nhiệt đới`
+        },
+        advisory: {
+          en: `High afternoon warmth and afternoon showers require strict water-level control and morning fungal monitoring.`,
+          hi: `दोपहर की तेज गर्मी और फुहारों के कारण जल-स्तर नियंत्रण और सुबह फफूंद निगरानी आवश्यक है।`,
+          es: `Calor vespertino y chubascos exigen control estricto del nivel de agua y vigilancia fúngica matinal.`,
+          fr: `Chaleur et averses exigent un contrôle strict du niveau d'eau et un suivi fongique matinal.`,
+          sw: `Joto kali la mchana na mvua vinahitaji udhibiti makini wa maji na ukaguzi wa ukungu asubuhi.`,
+          te: `మధ్యాహ్నపు వేడి మరియు జల్లుల వల్ల నీటి మట్టం నియంత్రణ, ఉదయం శిలీంధ్ర తనిఖీ అవసరం.`,
+          mr: `दुपारचे तापमान व सरींमुळे पाण्याची पातळी नियंत्रण आणि सकाळी बुरशी तपासणी गरजेची आहे.`,
+          vi: `Nắng nóng chiều kèm mưa rào đòi hỏi điều tiết mực nước chặt chẽ và kiểm tra nấm bệnh buổi sáng.`
+        }
+      }
+    ];
+
+    const STAGES = [
+      {
+        id: `prep`,
+        names: {
+          en: `Land Preparation`, hi: `भूमि तैयारी`, es: `Preparación del Suelo`, fr: `Préparation du Sol`,
+          sw: `Maandalizi ya Ardhi`, te: `నేల తయారీ`, mr: `जमीन मशागत`, vi: `Làm đất`
+        },
+        tasks: {
+          en: [
+            `Deep plough 15–20 cm and solarise soil for 7 days to reduce soil-borne pathogens.`,
+            `Collect composite soil sample to test pH (target 6.0–7.5) and organic carbon.`,
+            `Incorporate 8–10 tonnes/ha well-rotted FYM or compost evenly before final harrowing.`,
+            `Verify pre-sowing moisture and level beds or ridges for uniform drainage.`
+          ],
+          hi: [
+            `मिट्टी जनित रोग घटाने हेतु 15–20 सेमी गहरी जुताई कर 7 दिन धूप दिखाएँ।`,
+            `पीएच (लक्ष्य 6.0–7.5) और जैविक कार्बन जांच हेतु मिट्टी का नमूना लें।`,
+            `अंतिम पाटा लगाने से पहले 8–10 टन/हेक्टेयर सड़ी गोबर खाद या कम्पोस्ट मिलाएँ।`,
+            `बुवाई से पहले नमी की जांच करें और समान जल निकासी हेतु खेत समतल करें।`
+          ],
+          es: [
+            `Arar a 15–20 cm y solarizar el suelo 7 días para reducir patógenos.`,
+            `Analizar pH del suelo (objetivo 6.0–7.5) y carbono orgánico.`,
+            `Incorporar 8–10 t/ha de estiércol maduro o compost antes de nivelar.`,
+            `Comprobar humedad previa a la siembra y nivelar surcos de drenaje.`
+          ],
+          fr: [
+            `Labourer à 15–20 cm et solariser le sol 7 jours contre les pathogènes.`,
+            `Analyser le pH du sol (cible 6.0–7.5) et la matière organique.`,
+            `Incorporer 8–10 t/ha de fumier composté avant le nivellement final.`,
+            `Vérifier l'humidité avant semis et tracer les rigoles de drainage.`
+          ],
+          sw: [
+            `Lima sentimita 15–20 na anika udongo siku 7 kupunguza vimelea.`,
+            `Pima pH ya udongo (lengo 6.0–7.5) na rutuba ya asili.`,
+            `Changanya tani 8–10/ha za mbolea ya samadi iliyoiva kabla ya kusawazisha.`,
+            `Hakikisha unyevu wa kutosha na sawazisha matuta kwa mifereji ya maji.`
+          ],
+          te: [
+            `నేలలోని వ్యాధికారకాలను తగ్గಿಸಲು 15–20 సెం.మీ లోతు దుక్కి చేసి 7 రోజులు ఎండబెట్టండి.`,
+            `నేల pH (6.0–7.5) మరియు సేంద్రియ కర్బన పరీక్ష కోసం మట్టి నమూనా సేకరించండి.`,
+            `చివరి దుక్కి ముందు హెక్టారుకు 8–10 టన్నుల బాగా కుళ్లిన పశువుల ఎరువు కలపండి.`,
+            `విత్తడానికి ముందు నేల తేమను సరిచూసి నీరు నిలవకుండా చదును చేయండి.`
+          ],
+          mr: [
+            `मातीतील रोग कमी करण्यासाठी १५–२० सेमी खोल नांगरट करून ७ दिवस जमीन तापू द्या.`,
+            `मातीचा सामू (६.०–७.५) व सेंद्रिय कर्ब तपासणीसाठी नमुना घ्या.`,
+            `अंतिम वखरणीपूर्वी हेक्टरी ८–१० टन कुजलेले शेणखत किंवा कंपोस्ट मिसळा.`,
+            `पेरणीपूर्वी ओलावा तपासा आणि पाण्याच्या निचऱ्यासाठी शेत समतल करा.`
+          ],
+          vi: [
+            `Cày sâu 15–20 cm và phơi ải 7 ngày để diệt mầm bệnh trong đất.`,
+            `Kiểm tra độ pH đất (mục tiêu 6.0–7.5) và hàm lượng hữu cơ.`,
+            `Bón lót 8–10 tấn/ha phân chuồng hoai mục trước khi bừa phẳng.`,
+            `Kiểm tra độ ẩm đất và lên luống hoặc đánh rãnh thoát nước đều.`
+          ]
+        }
+      },
+      {
+        id: `sowing`,
+        names: {
+          en: `Sowing & Seed Treatment`, hi: `बुवाई व बीज उपचार`, es: `Siembra y Tratamiento`, fr: `Semis et Traitement`,
+          sw: `Kupanda na Kutibu Mbegu`, te: `విత్తడం & విత్తన శుద్ధి`, mr: `पेरणी व बीजप्रक्रिया`, vi: `Gieo hạt & Xử lý giống`
+        },
+        tasks: {
+          en: [
+            `Select certified, disease-tolerant seed with >85% germination test score.`,
+            `Treat seeds with bio-fungicide (Trichoderma) or Rhizobium/Azotobacter culture.`,
+            `Maintain recommended row-to-row spacing and 3–5 cm sowing depth.`,
+            `Apply full basal Phosphorus & Potassium plus starter Nitrogen in furrows.`
+          ],
+          hi: [
+            `85% से अधिक अंकुरण क्षमता वाला प्रमाणित, रोग-रोधी बीज चुनें।`,
+            `बीज को ट्राइकोडर्मा फफूंदनाशी या राइजोबियम/एजोटोबैक्टर जैव-उर्वरक से उपचारित करें।`,
+            `कतार से कतार की अनुशंसित दूरी और 3–5 सेमी बुवाई गहराई बनाए रखें।`,
+            `बुवाई के समय फास्फोरस, पोटाश की पूरी मात्रा व शुरुआती नाइट्रोजन कूंड़ में दें।`
+          ],
+          es: [
+            `Elegir semilla certificada con germinación superior al 85%.`,
+            `Tratar las semillas con biofungicida (Trichoderma) o inoculante bacteriano.`,
+            `Respetar la distancia entre hileras y profundidad de siembra de 3–5 cm.`,
+            `Aplicar fósforo y potasio de fondo más nitrógeno inicial en el surco.`
+          ],
+          fr: [
+            `Choisir des semences certifiées avec un taux de germination >85%.`,
+            `Enrober les graines avec Trichoderma ou un inoculum biofertilisant.`,
+            `Respecter l'écartement entre rangs et une profondeur de semis de 3–5 cm.`,
+            `Apporter la dose de fond P et K ainsi que l'azote de démarrage.`
+          ],
+          sw: [
+            `Chagua mbegu bora zilizothibitishwa zenye uotaji zaidi ya 85%.`,
+            `Tibu mbegu kwa dawa ya ukungu au chanjo ya bio-fertilizer.`,
+            `Zingatia nafasi sahihi kati ya mistari na kina cha sentimita 3–5.`,
+            `Weka mbolea ya msingi ya Fosforasi, Potasiamu na Nitrojeni ya mwanzo.`
+          ],
+          te: [
+            `85% కంటే ఎక్కువ మొలకెత్తే శక్తి ఉన్న ధృవీకరించిన విత్తనాలను ఎంచుకోండి.`,
+            `ట్రైకోడెర్మా లేదా రైజోబియం జీవ ఎరువులతో విత్తన శుద్ధి చేయండి.`,
+            `సిఫార్సు చేసిన వరుస దూరం మరియు 3–5 సెం.మీ లోతులో విత్తండి.`,
+            `విత్తేటప్పుడు పూర్తి భాస్వరం, పొటాష్ మరియు ప్రారంభ నత్రజని వేయండి.`
+          ],
+          mr: [
+            `८५% पेक्षा जास्त उगवण क्षमता असलेले प्रमाणित बियाणे निवडा.`,
+            `बियाण्यास ट्रायकोडर्मा किंवा रायझोबियम/अ‍ॅझोटोबॅक्टरची बीजप्रक्रिया करा.`,
+            `शिफारसीत ओळीतील अंतर व ३–५ सेमी खोलीवर पेरणी करा.`,
+            `पेरणीवेळी स्फुरद, पालाशची संपूर्ण मात्रा व सुरुवातीचे नत्र सरीत द्या.`
+          ],
+          vi: [
+            `Chọn hạt giống xác nhận có tỷ lệ nảy mầm trên 85% và kháng bệnh.`,
+            `Xử lý hạt bằng nấm đối kháng Trichoderma hoặc vi sinh cố định đạm.`,
+            `Giữ đúng khoảng cách hàng và độ sâu gieo 3–5 cm đồng đều.`,
+            `Bón lót toàn bộ Lân, Kali và một phần Đạm khởi đầu theo rãnh.`
+          ]
+        }
+      },
+      {
+        id: `vegetative`,
+        names: {
+          en: `Vegetative Growth`, hi: `वानस्पतिक वृद्धि`, es: `Crecimiento Vegetativo`, fr: `Croissance Végétative`,
+          sw: `Ukuaji wa Majani`, te: `శాఖీయ పెరుగుదల`, mr: `शाखीय वाढ`, vi: `Sinh trưởng Thân lá`
+        },
+        tasks: {
+          en: [
+            `Complete first weeding/inter-cultivation within 20–25 days after sowing.`,
+            `Apply split Nitrogen top-dressing right after weeding and light irrigation.`,
+            `Schedule drip or furrow irrigation at 7–10 day intervals avoiding waterlogging.`,
+            `Install sticky traps or pheromone lures to monitor early sucking pests.`
+          ],
+          hi: [
+            `बुवाई के 20–25 दिन के भीतर पहली निराई-गुड़ाई पूरी करें।`,
+            `निराई व हल्की सिंचाई के तुरंत बाद नाइट्रोजन की पहली टॉप-ड्रेसिंग करें।`,
+            `जलभराव से बचते हुए 7–10 दिन के अंतराल पर ड्रिप या कूंड़ सिंचाई करें।`,
+            `प्रारंभिक रस चूसक कीटों की निगरानी के लिए चिपचिपे व फेरोमोन ट्रैप लगाएँ।`
+          ],
+          es: [
+            `Realizar el primer deshierbe entre 20 y 25 días tras la siembra.`,
+            `Aplicar abonado nitrogenado fraccionado tras deshierbe y riego ligero.`,
+            `Programar riego por goteo o surco cada 7–10 días sin encharcamientos.`,
+            `Colocar trampas cromáticas o feromonas para vigilar plagas tempranas.`
+          ],
+          fr: [
+            `Effectuer le premier sarclage dans les 20–25 jours après le semis.`,
+            `Apporter la fraction d'azote en couverture après sarclage et irrigation légère.`,
+            `Irriguer au goutte-à-goutte ou à la raie tous les 7–10 jours sans excès.`,
+            `Installer des pièges jaunes ou à phéromones pour suivre les ravageurs.`
+          ],
+          sw: [
+            `Palilia shamba ndani ya siku 20–25 baada ya kupanda.`,
+            `Weka mbolea ya kukuzia (Nitrojeni) mara baada ya palizi na maji kiasi.`,
+            `Panga umwagiliaji wa matone au mifereji kila siku 7–10 bila maji kutuama.`,
+            `Weka mitego ya wadudu mapema kufuatilia visumbufu vya majani.`
+          ],
+          te: [
+            `విత్తిన 20–25 రోజుల్లోపు మొదటి కలుపు తీత, అంతరకృషి పూర్తి చేయండి.`,
+            `కలుపు తీసిన తర్వాత తేలికపాటి తడి ఇచ్చి నత్రజని పైపాటు వేయండి.`,
+            `నీరు నిలవకుండా ప్రతి 7–10 రోజులకు డ్రిప్ లేదా కాలువ ద్వారా నీరు పెట్టండి.`,
+            `రసం పీల్చే పురుగుల పర్యవేక్షణకు జిగురు అట్టలు లేదా ఫెరోమోన్ ట్రాప్స్ పెట్టండి.`
+          ],
+          mr: [
+            `पेरणीपासून २०–२५ दिवसांत पहिली कोळपणी व खुरपणी पूर्ण करा.`,
+            `खुरपणी व हलक्या पाण्यानंतर नत्राचा पहिला हप्ता (टॉप-ड्रेसिंग) द्या.`,
+            `पाणी साचू न देता ७–१० दिवसांच्या अंतराने ठिबक किंवा सरीने सिंचन करा.`,
+            `सुरुवातीच्या रस शोषणाऱ्या किडींसाठी पिवळे सापळे किंवा कामगंध सापळे लावा.`
+          ],
+          vi: [
+            `Làm cỏ, xới xáo lần đầu trong vòng 20–25 ngày sau gieo.`,
+            `Bón thúc Đạm chia đợt ngay sau khi làm cỏ và tưới nhẹ giữ ẩm.`,
+            `Tưới nhỏ giọt hoặc tưới rãnh định kỳ 7–10 ngày, tránh ngập úng.`,
+            `Đặt bẫy dính vàng hoặc bẫy pheromone để theo dõi sâu chích hút sớm.`
+          ]
+        }
+      },
+      {
+        id: `flowering`,
+        names: {
+          en: `Flowering & Fruit Setting`, hi: `फूल व फल लगना`, es: `Floración y Cuajado`, fr: `Floraison et Nouaison`,
+          sw: `Maua na Matunda`, te: `పూత & కాయ దశ`, mr: `फुलोरा व फळधारणा`, vi: `Ra hoa & Đậu quả`
+        },
+        tasks: {
+          en: [
+            `Prevent moisture stress: this is the most yield-critical irrigation window.`,
+            `Supplement targeted Phosphorus, Potassium, and Boron/Zinc foliar spray.`,
+            `Scout weekly for borers, leaf folders, and fungal blight lesions.`,
+            `Protect pollinator activity by spraying biologicals only in late evening.`
+          ],
+          hi: [
+            `नमी की कमी न होने दें: यह उपज के लिए सबसे संवेदनशील सिंचाई समय है।`,
+            `लक्षित फास्फोरस, पोटाश तथा बोरॉन/जिंक का पर्णीय छिड़काव करें।`,
+            `तना छेदक, पत्ती मोड़क और झुलसा धब्बों की साप्ताहिक निगरानी करें।`,
+            `परागण कीटों की सुरक्षा के लिए जैविक छिड़काव केवल शाम के समय करें।`
+          ],
+          es: [
+            `Evitar estrés hídrico: es la etapa más crítica para el rendimiento final.`,
+            `Reforzar con fósforo, potasio y aplicación foliar de boro y zinc.`,
+            `Inspeccionar semanalmente barrenadores y síntomas de tizón.`,
+            `Proteger polinizadores aplicando bioinsumos solo al atardecer.`
+          ],
+          fr: [
+            `Éviter tout stress hydrique : phase décisive pour le rendement final.`,
+            `Apporter phosphore, potasse et oligo-éléments (bore, zinc) en foliaire.`,
+            `Contrôler chaque semaine la présence de foreurs ou de mildiou.`,
+            `Protéger les pollinisateurs en traitant uniquement en fin de journée.`
+          ],
+          sw: [
+            `Epuka ukosefu wa maji: hii ndiyo hatua muhimu zaidi kwa mavuno.`,
+            `Ongeza Fosforasi, Potasiamu na mbolea ya majani yenye Boroni na Zinki.`,
+            `Kagua kila wiki kuona viwavi vitoboa shina na magonjwa ya ukungu.`,
+            `Linda wadudu wachavushaji kwa kunyunyizia dawa za asili jioni tu.`
+          ],
+          te: [
+            `నీటి ఎద్దడి రాకుండా చూడండి: ఇది దిగుబడికి అత్యంత కీలకమైన దశ.`,
+            `భాస్వరం, పొటాష్ మరియు బోరాన్/జింక్ పిచికారీ అందించండి.`,
+            `కాండం తొలుచు పురుగు, ఆకుముడత మరియు తెగుళ్ల కోసం వారానికోసారి తనిఖీ చేయండి.`,
+            `పరాగసంపర్క కీటకాలను కాపాడేందుకు సాయంత్రం వేళలోనే మందులు చల్లండి.`
+          ],
+          mr: [
+            `पाण्याचा ताण पडू देऊ नका: हा उत्पादनासाठी अत्यंत संवेदनशील कालावधी आहे.`,
+            `आवश्यकतेनुसार स्फुरद, पालाश व बोरॉन/झिंकची फवारणी करा.`,
+            `खोडकीडा, पाने गुंडाळणारी अळी व करपा रोगासाठी आठवड्यातून एकदा तपासणी करा.`,
+            `मधमाशांच्या संरक्षणासाठी जैविक फवारणी फक्त संध्याकाळी करा.`
+          ],
+          vi: [
+            `Tuyệt đối tránh thiếu nước: đây là giai đoạn quyết định năng suất.`,
+            `Bổ sung Lân, Kali và phun phân bón lá chứa Bo, Kẽm giúp đậu quả.`,
+            `Kiểm tra đồng ruộng hàng tuần phát hiện sâu đục thân và bệnh sương mai.`,
+            `Bảo vệ côn trùng thụ phấn bằng cách chỉ phun chế phẩm sinh học vào chiều tối.`
+          ]
+        }
+      },
+      {
+        id: `harvest`,
+        names: {
+          en: `Maturation & Harvesting`, hi: `पकना व कटाई`, es: `Maduración y Cosecha`, fr: `Maturation et Récolte`,
+          sw: `Kukomaa na Kuvuna`, te: `పక్వత & కోత`, mr: `पक्वता व काढणी`, vi: `Chín & Thu hoạch`
+        },
+        tasks: {
+          en: [
+            `Withdraw irrigation 10–14 days before harvest to promote uniform ripening.`,
+            `Check physiological maturity (85% golden panicles/pods or firm fruit colour).`,
+            `Harvest during clear, dry weather to minimise shattering and fungal spoilage.`,
+            `Sun-dry grains to 12% safe moisture and store in clean, ventilated sacks.`
+          ],
+          hi: [
+            `समान रूप से पकने के लिए कटाई से 10–14 दिन पहले सिंचाई बंद कर दें।`,
+            `शारीरिक परिपक्वता जांचें (85% सुनहरी बालियाँ/फलियाँ या पक्का रंग)।`,
+            `नुकसान और फफूंद से बचने के लिए साफ, सूखे मौसम में कटाई करें।`,
+            `अनाज को 12% सुरक्षित नमी तक सुखाकर साफ, हवादार बोरों में भंडारित करें।`
+          ],
+          es: [
+            `Suspender el riego 10–14 días antes para uniformar la madurez.`,
+            `Verificar madurez fisiológica (85% de espigas doradas o color firme).`,
+            `Cosechar en días secos y despejados para evitar pérdidas y hongos.`,
+            `Secar el grano al 12% de humedad y almacenar en sacos ventilados.`
+          ],
+          fr: [
+            `Arrêter l'irrigation 10–14 jours avant récolte pour homogénéiser la maturité.`,
+            `Vérifier la maturité physiologique (85% d'épis dorés ou couleur ferme).`,
+            `Récolter par temps sec et clair afin de limiter les pertes et moisissures.`,
+            `Sécher les grains à 12% d'humidité et stocker en sacs propres et aérés.`
+          ],
+          sw: [
+            `Simamisha umwagiliaji siku 10–14 kabla ya kuvuna ili mazao yakomae sawia.`,
+            `Hakikisha kukomaa (asilimia 85 ya masuke ya dhahabu au rangi kamili).`,
+            `Vuna wakati wa kiangazi na anga safi kuepuka ukungu na upotevu.`,
+            `Kausha nafaka hadi unyevu wa 12% na hifadhi kwenye mifuko safi yenye hewa.`
+          ],
+          te: [
+            `పంట సమానంగా పండేందుకు కోతకు 10–14 రోజుల ముందు నీరు ఆపివేయండి.`,
+            `85% గింజలు బంగారు రంగుకు లేదా కాయలు పూర్తి రంగుకు వచ్చాయో పరిశీలించండి.`,
+            `గింజలు రాలకుండా, బూజు రాకుండా పొడి వాతావరణంలో కోత కోయండి.`,
+            `ధాన్యాన్ని 12% సురక్షిత తేమ వరకు ఆరబెట్టి గాలి ఆడే సంచుల్లో నిల్వ చేయండి.`
+          ],
+          mr: [
+            `एकसमान पक्वतेसाठी काढणीपूर्वी १०–१४ दिवस पाणी देणे बंद करा.`,
+            `पक्वतेची खात्री करा (८५% सोनेरी कणसे किंवा फळांचा गडद रंग).`,
+            `गळ आणि बुरशी टाळण्यासाठी कोरड्या व स्वच्छ हवामानात काढणी करा.`,
+            `धान्य १२% सुरक्षित ओलाव्यापर्यंत वाळवून स्वच्छ, हवेशीर पोत्यांत साठवा.`
+          ],
+          vi: [
+            `Ngưng tưới 10–14 ngày trước thu hoạch để nông sản chín đồng đều.`,
+            `Kiểm tra độ chín sinh lý (85% bông/quả chuyển vàng hoặc màu đặc trưng).`,
+            `Thu hoạch vào ngày nắng ráo để giảm rơi rụng và nấm mốc sau thu hoạch.`,
+            `Phơi sấy hạt đạt ẩm độ an toàn 12% và bảo quản nơi khô thoáng.`
+          ]
+        }
+      }
+    ];
+
+    const CROPS = [
+      {
+        id: `paddy`,
+        season: `kharif`,
+        water: `high`,
+        soil: `alluvial`,
+        days: `125–140`,
+        phenology: [0,0,0,0, 1,1, 2,2,2,2, 2,0],
+        names: { en: `Paddy (Rice)`, hi: `धान (चावल)`, es: `Arroz`, fr: `Riz`, sw: `Mpunga (Mchele)`, te: `వరి`, mr: `भात (तांदूळ)`, vi: `Lúa nước` },
+        summary: {
+          en: `High-yielding monsoon staple thriving in puddled alluvial clay with controlled standing water.`,
+          hi: `समतल जलोढ़ व चिकनी मिट्टी में नियंत्रित जल स्तर के साथ उगने वाली प्रमुख मानसून फसल।`,
+          es: `Cereal básico de monzón ideal en suelos arcillosos aluviales con lámina de agua controlada.`,
+          fr: `Céréale de mousson performante sur sols argilo-alluviaux avec lame d'eau maîtrisée.`,
+          sw: `Zao kuu la masika linalostawi kwenye udongo wa mfinyanzi wenye maji yaliyodhibitiwa.`,
+          te: `నియంత్రిత నీటి నిల్వతో ఒండ్రు బంకమట్టి నేలల్లో అధిక దిగుబడినిచ్చే ప్రధాన ఖరీఫ్ పంట.`,
+          mr: `नियंत्रित पाणी पातळीसह गाळाच्या व चिकणमातीत उत्तम येणारे प्रमुख खरीप पीक.`,
+          vi: `Cây lương thực chủ lực vụ mùa, phát triển mạnh trên đất phù sa giữ nước chủ động.`
+        },
+        npk: {
+          prep: [`100:50:50`, `basal_pk`],
+          sowing: [`30:50:25`, `starter`],
+          vegetative: [`40:0:0`, `tillering`],
+          flowering: [`30:0:25`, `panicle`],
+          harvest: [`0:0:0`, `withdraw`]
+        },
+        irrigation: {
+          en: `Maintain 2–5 cm shallow standing water from transplanting to milky grain; drain 12 days prior to harvest.`,
+          hi: `रोपाई से दूधिया दाने बनने तक 2–5 सेमी उथला पानी रखें; कटाई से 12 दिन पहले पानी निकाल दें।`,
+          es: `Mantener lámina de 2–5 cm hasta grano lechoso; drenar 12 días antes de cosechar.`,
+          fr: `Maintenir 2–5 cm d'eau jusqu'au stade laiteux ; drainer 12 jours avant récolte.`,
+          sw: `Weka maji sentimita 2–5 hadi hatua ya maziwa; kausha siku 12 kabla ya kuvuna.`,
+          te: `నాటు నుండి పాల దశ వరకు 2–5 సెం.మీ నీరు ఉంచండి; కోతకు 12 రోజుల ముందు నీరు తీసివేయండి.`,
+          mr: `लावणीपासून दाणे भरण्यापर्यंत २–५ सेमी पाणी ठेवा; काढणीपूर्वी १२ दिवस पाणी बंद करा.`,
+          vi: `Giữ mực nước nông 2–5 cm đến giai đoạn ngậm sữa; rút nước cạn 12 ngày trước gặt.`
+        },
+        pests: {
+          en: `Stem borer, leaf folder, brown planthopper, and blast; use Trichogramma cards and neem oil 1500 ppm.`,
+          hi: `तना छेदक, पत्ती मोड़क, भूरा फुदका व झोंका रोग; ट्राइकोग्रामा कार्ड व नीम तेल 1500 ppm का प्रयोग करें।`,
+          es: `Barrenador del tallo, saltahojas y piricularia; aplicar aceite de neem y control biológico.`,
+          fr: `Foreur de tige, cicadelle brune et pyriculariose ; utiliser huile de neem et lutte biologique.`,
+          sw: `Kitoboa shina, panzi wa mpunga na ukungu; tumia mafuta ya mwarobaini na udhibiti wa asili.`,
+          te: `కాండం తొలుచు పురుగు, ఆకుముడత, దోమపోటు, అగ్గి తెగులు; వేప నూనె 1500 ppm వాడండి.`,
+          mr: `खोडकीडा, पाने गुंडाळणारी अळी, तुडतुडे व करपा; निंबोळी अर्क व ट्रायकोग्रामा कार्ड वापरा.`,
+          vi: `Sâu đục thân, sâu cuốn lá, rầy nâu và đạo ôn; dùng thiên địch và dầu neem sinh học.`
+        }
+      },
+      {
+        id: `wheat`,
+        season: `rabi`,
+        water: `medium`,
+        soil: `alluvial`,
+        days: `115–135`,
+        phenology: [2,2,2, 2,0,0,0,0,0, 1,1, 2],
+        names: { en: `Wheat`, hi: `गेहूँ`, es: `Trigo`, fr: `Blé`, sw: `Ngano`, te: `గోధుమ`, mr: `गहू`, vi: `Lúa mì` },
+        summary: {
+          en: `Cool-season cereal needing crisp crown-root irrigation at 21 days and rust-resistant varieties.`,
+          hi: `सर्दियों की मुख्य अनाज फसल जिसे 21 दिन पर ताज जड़ सिंचाई व रतुआ-रोधी किस्म की जरूरत होती है।`,
+          es: `Cereal invernal que requiere riego clave a los 21 días y variedades resistentes a la roya.`,
+          fr: `Céréale d'hiver exigeant un arrosage clé à 21 jours et des variétés tolérantes à la rouille.`,
+          sw: `Nafaka ya baridi inayohitaji maji muhimu siku ya 21 na mbegu zinazostahimili kutu.`,
+          te: `21 రోజులకు కీలక తడి మరియు తుప్పు తెగులు తట్టుకునే రకాలు అవసరమైన శీతాకాలపు పంట.`,
+          mr: `२१ दिवसांनी मुकुटमुळे सिंचन व तांबेरा-प्रतिरोधक वाण लागणारे हिवाळी तृणधान्य पीक.`,
+          vi: `Cây ngũ cốc vụ lạnh cần tưới mốc 21 ngày và chọn giống kháng bệnh gỉ sắt.`
+        },
+        npk: {
+          prep: [`120:60:40`, `basal_pk`],
+          sowing: [`60:60:40`, `starter`],
+          vegetative: [`30:0:0`, `cri`],
+          flowering: [`30:0:0`, `zinc_foliar`],
+          harvest: [`0:0:0`, `withdraw`]
+        },
+        irrigation: {
+          en: `4–5 critical irrigations: Crown Root Initiation (21 DAS), tillering, booting, flowering, and milking.`,
+          hi: `4–5 मुख्य सिंचाइयाँ: ताज जड़ अवस्था (21 दिन), कल्ले फूटने, गाभा, फूल व दूधिया अवस्था।`,
+          es: `4–5 riegos críticos: raíz coronaria (21 días), macollamiento, espigado y grano lechoso.`,
+          fr: `4–5 irrigations clés : tallage (21 j), montaison, floraison et grain laiteux.`,
+          sw: `Umwagiliaji mikuu 4–5: siku ya 21, kuchipua, kuchanua na kujaza punje.`,
+          te: `4–5 కీలక తడులు: 21వ రోజున వేరు దశ, పిలకలు, ఈత, పూత మరియు పాలు పోసే దశ.`,
+          mr: `४–५ संवेदनशील पाण्याच्या पाळ्या: २१ दिवसांनी मुकुटमुळे, फुटवे, पोटरी, फुलोरा व दाणे भरणे.`,
+          vi: `4–5 lần tưới trọng điểm: đẻ nhánh (21 ngày), làm đòng, trổ bông và chắc hạt.`
+        },
+        pests: {
+          en: `Yellow/brown rust, aphids, and termites; rotate crops and inspect leaf undersides weekly.`,
+          hi: `पीला/भूरा रतुआ, माहू व दीमक; फसल चक्र अपनाएँ व पत्तियों की निचली सतह की जांच करें।`,
+          es: `Roya amarilla/parda, pulgones y termitas; rotar cultivos e inspeccionar envés foliar.`,
+          fr: `Rouille jaune/brune, pucerons et termites ; pratiquer la rotation et inspecter les feuilles.`,
+          sw: `Kutu wa majani, kutu ya njano na mchwa; zungusha mazao na kagua majani.`,
+          te: `పసుపు/గోధుమ తుప్పు తెగులు, పేనుబంక, చెదలు; పంట మార్పిడి పాటించండి.`,
+          mr: `पिवळा/तांबेरा रोग, मावा व वाळवी; पीक फेरपालट करा व पानांची तपासणी करा.`,
+          vi: `Bệnh gỉ sắt vàng/nâu, rệp muỗi và mối; luân canh cây trồng và kiểm tra mặt dưới lá.`
+        }
+      },
+      {
+        id: `maize`,
+        season: `kharif`,
+        water: `medium`,
+        soil: `loam`,
+        days: `95–110`,
+        phenology: [0,0,0,0, 1,1, 2,2,2, 2,0,0],
+        names: { en: `Maize`, hi: `मक्का`, es: `Maíz`, fr: `Maïs`, sw: `Mahindi`, te: `మొక్కజొన్న`, mr: `मका`, vi: `Ngô (Bắp)` },
+        summary: {
+          en: `Versatile warm-season cereal sensitive to waterlogging; excels on ridged well-drained loam.`,
+          hi: `जलभराव के प्रति संवेदनशील बहुउपयोगी फसल, मेड़ों वाली सुप्रवाहित दोमट मिट्टी में उत्तम उपज।`,
+          es: `Cereal versátil sensible al encharcamiento; rinde mejor en suelos francos en caballones.`,
+          fr: `Céréale polyvalente sensible à l'asphyxie racinaire ; idéale sur billons bien drainés.`,
+          sw: `Nafaka inayostawi vizuri kwenye udongo usiotuamisha maji na matuta.`,
+          te: `నీరు నిలవని గరప నేలల్లో బోదెలపై వేస్తే అద్భుత దిగుబడినిచ్చే పంట.`,
+          mr: `पाणी साचण्यास संवेदनशील असलेले बहुपयोगी पीक; सरी-वरंब्यावर उत्कृष्ट वाढते.`,
+          vi: `Cây ngũ cốc ưa đất thịt thoát nước tốt, rất nhạy cảm với úng ngập rễ.`
+        },
+        npk: {
+          prep: [`120:60:40`, `basal_zn`],
+          sowing: [`40:60:40`, `starter`],
+          vegetative: [`40:0:0`, `kneehigh`],
+          flowering: [`40:0:0`, `tassel`],
+          harvest: [`0:0:0`, `withdraw`]
+        },
+        irrigation: {
+          en: `Ensure moisture at knee-high, tasselling, and silking; drain excess monsoon water promptly.`,
+          hi: `घुटने तक ऊँचाई, नर मंजरी व रेशे निकलते समय नमी बनाए रखें; अतिरिक्त बारिश का पानी तुरंत निकालें।`,
+          es: `Asegurar humedad en rodilla, espigado y jiloteo; drenar excesos de lluvia rápido.`,
+          fr: `Garantir l'eau à montaison, floraison mâle et soies ; drainer vite les excès d'eau.`,
+          sw: `Hakikisha maji wakati wa kimo cha goti, kuchanua na kuota ndevu; toa maji ya ziada.`,
+          te: `మోకాలి ఎత్తు, మొగ పువ్వు మరియు కంకి దశల్లో తేమ ఉంచండి; అధిక నీటిని తీసివేయండి.`,
+          mr: `गुडघ्याएवढी उंची, तुरा व कणीस बाहेर पडताना ओलावा ठेवा; जादा पाण्याचा निचरा करा.`,
+          vi: `Đủ ẩm giai đoạn xoáy nõn, trổ cờ, phun râu; thoát nước nhanh khi mưa lớn.`
+        },
+        pests: {
+          en: `Fall armyworm and stem borer; inspect leaf whorls early and apply Bacillus thuringiensis (Bt) or neem.`,
+          hi: `फॉल आर्मीवर्म व तना छेदक; पोंगली की शुरुआती जांच कर बीटी (Bt) या नीम अर्क डालें।`,
+          es: `Gusano cogollero y barrenador; revisar cogollos temprano y aplicar Bt o neem.`,
+          fr: `Chenille légionnaire d'automne et pyrale ; traiter précocement au Bt ou neem.`,
+          sw: `Viwavi jeshi vamizi na vitoboa shina; kagua mwanzo na tumia Bt au mwarobaini.`,
+          te: `కత్తెర పురుగు (FAW), కాండం తొలుచు పురుగు; సుడులను తనిఖీ చేసి Bt లేదా వేప వాడండి.`,
+          mr: `लष्करी अळी (FAW) व खोडकीडा; पोंग्याची तपासणी करून Bt किंवा निंबोळी अर्क वापरा.`,
+          vi: `Sâu keo mùa thu và sâu đục thân; kiểm tra nõn sớm và phun chế phẩm Bt hoặc neem.`
+        }
+      },
+      {
+        id: `cotton`,
+        season: `kharif`,
+        water: `medium`,
+        soil: `black`,
+        days: `150–170`,
+        phenology: [0,0,0, 1,1, 2,2,2,2,2, 2,0],
+        names: { en: `Cotton`, hi: `कपास`, es: `Algodón`, fr: `Coton`, sw: `Pamba`, te: `పత్తి`, mr: `कापूस`, vi: `Bông vải` },
+        summary: {
+          en: `Deep-rooted fibre crop suited to moisture-retentive black clay soils and warm sunny bolling.`,
+          hi: `गहरी जड़ों वाली रेशेदार फसल जो नमी धारण करने वाली काली मिट्टी और खिली धूप में बेहतरीन होती है।`,
+          es: `Cultivo de fibra de raíz profunda adaptado a arcillas negras retentivas y sol cálido.`,
+          fr: `Culture textile à enracinement profond adaptée aux argiles noires et au plein soleil.`,
+          sw: `Zao la nyuzi lenye mizizi mirefu linalopenda udongo mweusi unaotunza unyevu.`,
+          te: `తేమను నిలుపుకునే నల్ల రేగడి నేలల్లో లోతైన వేర్లతో పెరిగే ప్రధాన వాణిజ్య పంట.`,
+          mr: `ओलावा टिकवून ठेवणाऱ्या काळ्या कसदार मातीत आणि उबदार उन्हात वाढणारे पीक.`,
+          vi: `Cây lấy sợi rễ sâu, rất hợp đất sét đen giữ ẩm và nắng ấm khi nở quả.`
+        },
+        npk: {
+          prep: [`100:50:50`, `basal_fym`],
+          sowing: [`25:50:25`, `starter`],
+          vegetative: [`35:0:0`, `tillering`],
+          flowering: [`40:0:25`, `boll`],
+          harvest: [`0:0:0`, `withdraw`]
+        },
+        irrigation: {
+          en: `Avoid excess early water; irrigate critically at square formation, peak flowering, and boll development.`,
+          hi: `शुरुआत में अधिक पानी से बचें; कलियाँ बनने, फूल व टिंडे विकास के समय सिंचाई करें।`,
+          es: `Evitar exceso inicial; regar en formación de botones, floración plena y cápsulas.`,
+          fr: `Éviter l'excès précoce ; irriguer à la formation des boutons, floraison et capsules.`,
+          sw: `Epuka maji mengi mwanzoni; mwagia wakati wa vitumba, maua na mabunda.`,
+          te: `ఆరంభంలో అధిక నీరు వద్దు; పూత మొగ్గలు, పూత మరియు కాయ దశల్లో తప్పక తడి ఇవ్వండి.`,
+          mr: `सुरुवातीला जास्त पाणी टाळा; पात्या, फुलोरा आणि बोंडे धरताना सिंचन द्या.`,
+          vi: `Tránh thừa nước đầu vụ; tưới tập trung lúc ra nụ, rộ hoa và phát triển quả bông.`
+        },
+        pests: {
+          en: `Pink bollworm, whitefly, and jassids; install pheromone traps at 5/ha and preserve ladybird beetles.`,
+          hi: `गुलाबी सुंडी, सफेद मक्खी व हरा तेला; प्रति हेक्टेयर 5 फेरोमोन ट्रैप लगाएँ व मित्र कीट बचाएँ।`,
+          es: `Gusano rosado, mosca blanca y cigarrillas; usar 5 trampas de feromona/ha.`,
+          fr: `Ver rose, aleurode et jassides ; poser 5 pièges à phéromones/ha et préserver les auxiliaires.`,
+          sw: `Funza mwekundu, nzi weupe na vidukari; weka mitego 5/ha ya feromoni.`,
+          te: `గులాబీ రంగు పురుగు, తెల్లదోమ, పచ్చదోమ; హెక్టారుకు 5 ఫెరోమోన్ ట్రాప్స్ ఏర్పాటు చేయండి.`,
+          mr: `गुलाबी बोंड अळी, पांढरी माशी व तुडतुडे; हेक्टरी ५ कामगंध सापळे लावा व मित्रकीटक जपा.`,
+          vi: `Sâu hồng đục quả, bọ phấn trắng và rầy xanh; đặt 5 bẫy pheromone/ha và bảo vệ thiên địch.`
+        }
+      },
+      {
+        id: `tomato`,
+        season: `zaid`,
+        water: `medium`,
+        soil: `red`,
+        days: `90–110`,
+        phenology: [1,1, 2,2,2, 0,0, 1,1, 2,2, 2],
+        names: { en: `Tomato`, hi: `टमाटर`, es: `Tomate`, fr: `Tomate`, sw: `Nyanya`, te: `టమాట`, mr: `टोमॅटो`, vi: `Cà chua` },
+        summary: {
+          en: `High-value horticultural crop thriving on raised mulched beds with drip fertigation and staking.`,
+          hi: `मल्चिंग बेड, ड्रिप फर्टिगेशन और बांस के सहारे (स्टेकिंग) से उच्च लाभ देने वाली बागवानी फसल।`,
+          es: `Cultivo hortícola rentable en camas acolchadas, riego por goteo y entutorado.`,
+          fr: `Culture maraîchère productive sur buttes paillées avec goutte-à-goutte et tuteurage.`,
+          sw: `Zao la bustani lenye faida kubwa kwenye matuta yenye matandazo na umwagiliaji wa matone.`,
+          te: `మల్చింగ్ బెడ్లు, డ్రిప్ ఫెర్టిగేషన్ మరియు కట్టెల ఆధారంతో అధిక ఆదాయం ఇచ్చే కూరగాయ పంట.`,
+          mr: `मल्चिंग बेड, ठिबक सिंचन व आधार देऊन अधिक उत्पादन देणारे भाजीपाला पीक.`,
+          vi: `Cây rau quả giá trị cao, thích hợp lên luống phủ màng, tưới nhỏ giọt và làm giàn.`
+        },
+        npk: {
+          prep: [`120:80:80`, `basal_lime`],
+          sowing: [`40:80:40`, `starter`],
+          vegetative: [`40:0:0`, `calcium`],
+          flowering: [`40:0:40`, `boron`],
+          harvest: [`0:0:15`, `potassium_col`]
+        },
+        irrigation: {
+          en: `Consistent drip moisture every 2–3 days prevents blossom-end rot and fruit cracking.`,
+          hi: `हर 2–3 दिन पर नियमित ड्रिप नमी से फल सड़न (बॉटम रॉट) और फटने की समस्या रुकती है।`,
+          es: `Goteo constante cada 2–3 días evita pudrición apical y rajado del fruto.`,
+          fr: `Goutte-à-goutte régulier tous les 2–3 jours pour éviter nécrose apicale et éclatement.`,
+          sw: `Matone kila siku 2–3 huzuia kuoza kwa ncha ya tunda na kupasuka.`,
+          te: `ప్రతి 2–3 రోజులకు సమాన డ్రిప్ తేమ అందిస్తే కాయ కుళ్లు, పగుళ్లు రాకుండా ఉంటాయి.`,
+          mr: `दर २–३ दिवसांनी नियमित ठिबक सिंचन केल्यास फळ कुजणे व तडकणे टळते.`,
+          vi: `Tưới nhỏ giọt đều 2–3 ngày/lần giúp ngừa thối đít quả và nứt trái.`
+        },
+        pests: {
+          en: `Early blight, leaf curl virus (whitefly vector), and fruit borer; stake plants and prune lower leaves.`,
+          hi: `अगेती झुलसा, पर्ण कुंचन (सफेद मक्खी) व फल छेदक; पौधों को सहारा दें व निचली पत्तियाँ हटाएँ।`,
+          es: `Tizón temprano, virus del rizado y gusano del fruto; entutorar y podar hojas bajas.`,
+          fr: `Alternariose, virus TYLCV et noctuelle ; tuteurer et effeuiller le bas des plants.`,
+          sw: `Ukungu wa mapema, virusi vya kujikunja majani na funza wa tunda; weka miti na punguza majani ya chini.`,
+          te: `ముందస్తు ఎండు తెగులు, ఆకుముడత వైరస్, కాయ తొలుచు పురుగు; కట్టెలు కట్టి కింది ఆకులు తీయండి.`,
+          mr: `लवकर येणारा करपा, पर्णगुच्छ विषाणू व फळ पोखरणारी अळी; खालची पाने काढून आधार द्या.`,
+          vi: `Bệnh đốm vòng, xoăn lá virus và sâu đục quả; làm giàn và tỉa bỏ lá già sát gốc.`
+        }
+      },
+      {
+        id: `pulses`,
+        season: `rabi`,
+        water: `low`,
+        soil: `red`,
+        days: `95–115`,
+        phenology: [2,2, 2,0,0,0,0,0, 1,1, 2,2],
+        names: { en: `Pulses (Chickpea / Gram)`, hi: `दलहन (चना)`, es: `Legumbres (Garbanzo)`, fr: `Légumineuses (Pois chiche)`, sw: `Mikunde (Dengu)`, te: `పప్పుధాన్యాలు (శనగ)`, mr: `कडधान्य (हरभरा)`, vi: `Đậu đỗ (Đậu gà)` },
+        summary: {
+          en: `Nitrogen-fixing drought-hardy crop that enriches soil fertility and thrives on minimal moisture.`,
+          hi: `नाइट्रोजन स्थिरीकरण करने वाली कम पानी की फसल जो मिट्टी की उर्वरता बढ़ाती है।`,
+          es: `Cultivo rústico fijador de nitrógeno que enriquece el suelo con poca agua.`,
+          fr: `Culture sobre fixatrice d'azote qui enrichit le sol avec un besoin hydrique réduit.`,
+          sw: `Zao linaloongeza Nitrojeni ardhini na kustahimili ukame kwa maji kidogo.`,
+          te: `తక్కువ నీటితో పెరుగుతూ నేలలో నత్రజనిని పెంచే స్వయం సమృద్ధ పంట.`,
+          mr: `कमी पाण्यात येणारे आणि जमिनीत नत्र स्थिर करून सुपीकता वाढवणारे पीक.`,
+          vi: `Cây họ đậu chịu hạn, cố định đạm sinh học giúp cải tạo độ phì đất với ít nước.`
+        },
+        npk: {
+          prep: [`20:40:20`, `basal_s`],
+          sowing: [`20:40:20`, `rhizo`],
+          vegetative: [`0:0:0`, `nipping`],
+          flowering: [`0:10:0`, `dap_foliar`],
+          harvest: [`0:0:0`, `withdraw`]
+        },
+        irrigation: {
+          en: `One pre-flowering (45 DAS) and one pod-filling irrigation suffice; never over-irrigate.`,
+          hi: `फूल आने से पहले (45 दिन) और फली भरते समय मात्र दो हल्की सिंचाइयाँ पर्याप्त हैं; अधिक पानी न दें।`,
+          es: `Bastan dos riegos ligeros: prefloración (45 días) y llenado de vainas.`,
+          fr: `Deux arrosages légers suffisent : préfloraison (45 j) et remplissage des gousses.`,
+          sw: `Umwagiliaji mdogo mara mbili unatosha: kabla ya maua na kujaza maganda.`,
+          te: `పూతకు ముందు (45 రోజులు), కాయ ఊరే దశలో రెండు తేలికపాటి తడులు సరిపోతాయి.`,
+          mr: `फुलोऱ्यापूर्वी (४५ दिवस) व घाटे भरताना दोन हलके पाणी पुरेसे असते; अतिपाणी टाळा.`,
+          vi: `Chỉ cần 2 lần tưới nhẹ lúc sắp ra hoa (45 ngày) và vào chắc quả; tránh tưới dư.`
+        },
+        pests: {
+          en: `Pod borer (Helicoverpa) and wilt; erect 15–20 bird perches/ha and use HaNPV bio-control.`,
+          hi: `फली छेदक (इल्ली) व उकठा रोग; प्रति हेक्टेयर 15–20 पक्षी अड्डे लगाएँ व HaNPV प्रयोग करें।`,
+          es: `Heliotis de la vaina y marchitez; instalar posaderos para aves y control biológico.`,
+          fr: `Noctuelle des gousses et flétrissement ; poser des perchoirs à oiseaux et HaNPV.`,
+          sw: `Funza wa maganda na mnyauko; weka nguzo za ndege shambani na dawa za kibiolojia.`,
+          te: `శనగపచ్చ పురుగు మరియు ఎండు తెగులు; హెక్టారుకు 15–20 పక్షి స్థావరాలు ఏర్పాటు చేయండి.`,
+          mr: `घाटे अळी व मर रोग; हेक्टरी १५–२० पक्षिथांबे लावा व HaNPV जैविक कीटकनाशक वापरा.`,
+          vi: `Sâu đục quả và héo rũ; cắm 15–20 cọc đậu cho chim ăn sâu và dùng chế phẩm sinh học.`
+        }
+      },
+      {
+        id: `onion`,
+        season: `rabi`,
+        water: `medium`,
+        soil: `loam`,
+        days: `120–135`,
+        phenology: [2,2,2, 2,0,0,0,0, 1,1, 2,2],
+        names: { en: `Onion`, hi: `प्याज`, es: `Cebolla`, fr: `Oignon`, sw: `Kitunguu`, te: `ఉల్లి`, mr: `कांदा`, vi: `Hành tây` },
+        summary: {
+          en: `Shallow-rooted bulb crop needing loose friable loam, sulphur nutrition, and timely curing.`,
+          hi: `उथली जड़ों वाली कंद फसल जिसे भुरभुरी दोमट मिट्टी, सल्फर पोषण और सही सुखाई की जरूरत होती है।`,
+          es: `Bulbo de raíz superficial que exige suelo suelto, azufre y curado oportuno.`,
+          fr: `Bulbe à enracinement superficiel demandant un sol meuble, du soufre et un bon séchage.`,
+          sw: `Zao la tunguu lenye mizizi mifupi linalohitaji udongo laini, salfa na kukaushwa vizuri.`,
+          te: `లోతు తక్కువ వేర్లు కలిగిన ఉల్లికి గుల్లబారిన నేల, గంధకం పోషణ మరియు ఆరబెట్టడం ముఖ్యం.`,
+          mr: `उथळ मुळांच्या कांद्यास भुसभुशीत माती, गंधक अन्नद्रव्य व काढणीनंतर सुकवणी आवश्यक असते.`,
+          vi: `Cây lấy củ rễ nông cần đất tơi xốp, bổ sung lưu huỳnh và phơi hong đúng kỹ thuật.`
+        },
+        npk: {
+          prep: [`100:50:50`, `basal_s`],
+          sowing: [`50:50:50`, `starter`],
+          vegetative: [`25:0:0`, `tillering`],
+          flowering: [`25:0:0`, `bulb`],
+          harvest: [`0:0:0`, `withdraw`]
+        },
+        irrigation: {
+          en: `Frequent light irrigation every 5–7 days; stop immediately when 50% of tops fall over.`,
+          hi: `हर 5–7 दिन पर हल्की सिंचाई करें; जब 50% पत्तियाँ झुक जाएँ तो सिंचाई तुरंत बंद कर दें।`,
+          es: `Riegos ligeros cada 5–7 días; suspender al doblarse el 50% de los cuellos.`,
+          fr: `Arrosages légers tous les 5–7 jours ; stopper dès que 50% des tiges tombent.`,
+          sw: `Mwagia maji kidogo kila siku 5–7; acha mara shingo za majani zikiinama.`,
+          te: `ప్రతి 5–7 రోజులకు తేలికపాటి నీరు ఇవ్వండి; 50% కాడలు వాలగానే నీరు ఆపేయండి.`,
+          mr: `दर ५–७ दिवसांनी हलके पाणी द्या; ५०% माना पडल्यावर पाणी तात्काळ बंद करा.`,
+          vi: `Tưới nhẹ mỗi 5–7 ngày; ngưng tưới ngay khi 50% cổ lá bắt đầu gục xuống.`
+        },
+        pests: {
+          en: `Thrips and purple blotch; place blue sticky traps and avoid overhead sprinkler irrigation late in day.`,
+          hi: `थ्रिप्स (माहू) व बैंगनी धब्बा रोग; नीले चिपचिपे ट्रैप लगाएँ और शाम को फव्वारा सिंचाई से बचें।`,
+          es: `Trips y mancha púrpura; usar trampas azules y evitar aspersión vespertina.`,
+          fr: `Thrips et alternariose pourpre ; pièges bleus et pas d'aspersion le soir.`,
+          sw: `Vithiripi na madoa ya zambarau; tumia mitego ya buluu na epuka kumwagia maji jioni.`,
+          te: `తామర పురుగులు, ఊదా మచ్చ తెగులు; నీలం జిగురు అట్టలు పెట్టి సాయంత్రం తుంపర నీరు ఆపండి.`,
+          mr: `फुलकिडे (थ्रिप्स) व करपा; निळे चिकट सापळे लावा व संध्याकाळी तुषार सिंचन टाळा.`,
+          vi: `Bọ trĩ và bệnh đốm tím; dùng bẫy dính xanh dương và tránh tưới phun mưa chiều muộn.`
+        }
+      },
+      {
+        id: `potato`,
+        season: `rabi`,
+        water: `medium`,
+        soil: `alluvial`,
+        days: `90–105`,
+        phenology: [2,2, 2,0,0,0,0,0, 1,1, 2,2],
+        names: { en: `Potato`, hi: `आलू`, es: `Papa / Patata`, fr: `Pomme de terre`, sw: `Viazi Mviringo`, te: `బంగాళాదుంప`, mr: `बटाटा`, vi: `Khoai tây` },
+        summary: {
+          en: `Cool-weather tuber crop requiring deep ridge earthing-up at 30 days and frost/blight protection.`,
+          hi: `ठंडे मौसम की कंद फसल जिसमें 30 दिन पर मिट्टी चढ़ाना और पाला व झुलसा से बचाव जरूरी है।`,
+          es: `Tubérculo de clima fresco que requiere aporque a los 30 días y prevención contra tizón.`,
+          fr: `Tubercule de climat frais nécessitant un buttage à 30 jours et suivi du mildiou.`,
+          sw: `Zao la mizizi la baridi linalohitaji kupandishiwa udongo siku 30 na kinga ya ukungu.`,
+          te: `30 రోజులకు మట్టి ఎగదోయడం మరియు మంచు, ఎండు తెగులు రక్షణ అవసరమైన శీతాకాలపు పంట.`,
+          mr: `३० दिवसांनी भर देणे व धुके व करप्यापासून संरक्षण आवश्यक असणारे हिवाळी कंद पीक.`,
+          vi: `Cây lấy củ vụ lạnh cần vun gốc cao ở ngày thứ 30 và phòng sương muối, mốc sương.`
+        },
+        npk: {
+          prep: [`150:80:100`, `basal_potato`],
+          sowing: [`75:80:100`, `starter`],
+          vegetative: [`75:0:0`, `earthing`],
+          flowering: [`0:0:20`, `micro_k`],
+          harvest: [`0:0:0`, `dehaulm`]
+        },
+        irrigation: {
+          en: `Keep ridges moist without saturating furrows; irrigate lightly on frost-alert nights.`,
+          hi: `मेड़ों में नमी रखें पर नालियाँ न भरें; पाला पड़ने की रात में हल्की सिंचाई से फसल बचाएँ।`,
+          es: `Mantener lomos húmedos sin encharcar surcos; riego ligero en noches de helada.`,
+          fr: `Maintenir les buttes humides sans saturer les raies ; arroser légèrement si gel annoncé.`,
+          sw: `Weka matuta na unyevu bila kufurika; mwagia kidogo usiku wa baridi kali.`,
+          te: `కాలువలు నిండకుండా బోదెలలో తేమ ఉంచండి; చలి తీవ్రంగా ఉన్న రాత్రుల్లో తేలికపాటి నీరు ఇవ్వండి.`,
+          mr: `वरंब्यांवर ओलावा ठेवा पण सऱ्या भरू नका; धुक्याच्या रात्री हलके पाणी द्या.`,
+          vi: `Giữ ẩm luống vừa phải, không ngập rãnh; tưới nhẹ khi có cảnh báo sương muối ban đêm.`
+        },
+        pests: {
+          en: `Late blight and aphids; monitor cool foggy mornings and avoid greening tubers via proper earthing-up.`,
+          hi: `पछेती झुलसा व माहू; कोहरे वाली सुबह निगरानी करें और कंद हरा होने से बचाने हेतु मिट्टी चढ़ाएँ।`,
+          es: `Tizón tardío y pulgones; vigilar mañanas de niebla y aporcar bien para evitar tubérculos verdes.`,
+          fr: `Mildiou et pucerons ; surveiller par brouillard frais et bien butter les tubercules.`,
+          sw: `Ukungu wa kuchelewa na vidukari; kagua asubuhi ya ukungu na funika viazi kwa udongo.`,
+          te: `ఆలస్యపు ఎండు తెగులు, పేనుబంక; మంచు ఉదయాల్లో గమనించి దుంపలు పచ్చబడకుండా మట్టి కప్పండి.`,
+          mr: `उशिरा येणारा करपा व मावा; धुक्यात तपासणी करा आणि बटाटे हिरवे होऊ नयेत म्हणून भर द्या.`,
+          vi: `Bệnh mốc sương muộn và rệp; kiểm tra sáng nhiều sương và vun đất kín tránh xanh củ.`
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & PERSISTENCE (notebookAppApi)
+    // =========================================================================
+    const DEFAULT_STATE = {
+      lang: `en`,
+      activeTab: `dashboard`,
+      authMode: `login`,
+      farmerName: `Aarav Patel`,
+      farmerContact: ``,
+      signedIn: false,
+      locationId: `maharashtra`,
+      soilId: `black`,
+      activeCropId: `paddy`,
+      activeStageId: `prep`,
+      seasonFilter: `all`,
+      savedCropIds: [`paddy`, `wheat`, `cotton`, `tomato`],
+      completedTasks: {},
+      alerts: { rain: true, pest: true, fert: true },
+      chatHistory: []
+    };
+
+    let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let transientMsg = { text: ``, type: `info` };
+    let resetArmedStage = false;
+    let resetArmedAll = false;
+
+    function t(key) {
+      const langPack = UI[appState.lang] || UI.en;
+      return langPack[key] !== undefined ? langPack[key] : UI.en[key];
+    }
+
+    function getLoc(id) {
+      return LOCATIONS.find(l => l.id === id) || LOCATIONS[0];
+    }
+
+    function getSoil(id) {
+      return SOILS.find(s => s.id === id) || SOILS[0];
+    }
+
+    function getCrop(id) {
+      return CROPS.find(c => c.id === id) || CROPS[0];
+    }
+
+    function getStage(id) {
+      return STAGES.find(s => s.id === id) || STAGES[0];
+    }
+
+    function getNpkText(crop, stageId, lang) {
+      const notes = NPK_NOTES[lang] || NPK_NOTES.en;
+      const entry = crop.npk[stageId] || [`0:0:0`, `withdraw`];
+      const doseStr = entry[0] === `0:0:0` ? `` : `${entry[0]} ${notes.unit} — `;
+      return `${doseStr}${notes[entry[1]] || ``}`;
+    }
+
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (e) {
+        // Safe fallback if running outside host
+      }
+    }
+
+    function setLanguage(langCode) {
+      if (!UI[langCode]) return;
+      appState.lang = langCode;
+      const meta = LANGUAGES.find(l => l.code === langCode) || LANGUAGES[0];
+      document.documentElement.lang = meta.htmlLang;
+      persistState();
+      render();
+    }
+
+    function setLocation(locId) {
+      appState.locationId = locId;
+      persistState();
+      render();
+    }
+
+    function setTab(tabId) {
+      appState.activeTab = tabId;
+      transientMsg = { text: ``, type: `info` };
+      resetArmedStage = false;
+      resetArmedAll = false;
+      persistState();
+      render();
+    }
+
+    function setAuthMode(mode) {
+      appState.authMode = mode;
+      transientMsg = { text: ``, type: `info` };
+      render();
+    }
+
+    function setSeasonFilter(val) {
+      appState.seasonFilter = val;
+      render();
+    }
+
+    function selectActiveCrop(cropId, jumpToRoadmap) {
+      appState.activeCropId = cropId;
+      if (!appState.savedCropIds.includes(cropId)) {
+        appState.savedCropIds.push(cropId);
+      }
+      if (jumpToRoadmap) appState.activeTab = `roadmap`;
+      persistState();
+      render();
+    }
+
+    function toggleSaveCrop(cropId) {
+      const idx = appState.savedCropIds.indexOf(cropId);
+      if (idx >= 0) {
+        if (appState.savedCropIds.length > 1) {
+          appState.savedCropIds.splice(idx, 1);
+          if (appState.activeCropId === cropId) {
+            appState.activeCropId = appState.savedCropIds[0];
+          }
+        }
+      } else {
+        appState.savedCropIds.push(cropId);
+      }
+      persistState();
+      render();
+    }
+
+    function setActiveStage(stageId) {
+      appState.activeStageId = stageId;
+      resetArmedStage = false;
+      persistState();
+      render();
+    }
+
+    function toggleTask(cropId, stageId, taskIndex) {
+      const key = `${cropId}:${stageId}:${taskIndex}`;
+      appState.completedTasks[key] = !appState.completedTasks[key];
+      persistState();
+      render();
+    }
+
+    function resetStageTasks(btn) {
+      if (!resetArmedStage) {
+        resetArmedStage = true;
+        render();
+        return;
+      }
+      resetArmedStage = false;
+      const prefix = `${appState.activeCropId}:${appState.activeStageId}:`;
+      Object.keys(appState.completedTasks).forEach(k => {
+        if (k.startsWith(prefix)) delete appState.completedTasks[k];
+      });
+      persistState();
+      render();
+    }
+
+    function getStageProgress(cropId, stageId) {
+      const total = 4;
+      let done = 0;
+      for (let i = 0; i < total; i++) {
+        if (appState.completedTasks[`${cropId}:${stageId}:${i}`]) done++;
+      }
+      return { done, total, pct: Math.round((done / total) * 100) };
+    }
+
+    // =========================================================================
+    // 3. MULTILINGUAL AI AGRONOMIST ENGINE
+    // =========================================================================
+    function buildAiReply(questionText) {
+      const lang = appState.lang;
+      const crop = getCrop(appState.activeCropId);
+      const stage = getStage(appState.activeStageId);
+      const loc = getLoc(appState.locationId);
+      const soil = getSoil(appState.soilId);
+      const q = questionText.toLowerCase();
+
+      const cropName = crop.names[lang] || crop.names.en;
+      const stageName = stage.names[lang] || stage.names.en;
+      const seasonName = SEASONS[loc.season][lang] || SEASONS[loc.season].en;
+      const soilName = soil.names[lang] || soil.names.en;
+      const npkDose = getNpkText(crop, stage.id, lang);
+      const irrAdvice = crop.irrigation[lang] || crop.irrigation.en;
+      const pestAdvice = crop.pests[lang] || crop.pests.en;
+      const weatherAdvice = loc.advisory[lang] || loc.advisory.en;
+      const isSoilFit = crop.soil === soil.id || loc.bestSoils.includes(soil.id);
+
+      const isNpk = /npk|fertil|खाद|उर्वरक|abono|engrais|mbolea|ఎరువు|खत|phân/.test(q);
+      const isWater = /water|irrig|rain|सिंच|पानी|riego|eau|maji|నీరు|पाणी|tưới|nước/.test(q);
+      const isPest = /pest|disease|bug|blight|कीट|रोग|plaga|ravageur|wadudu|పురుగు|तेगुल|कीड|sâu|bệnh/.test(q);
+      const isSoil = /soil|mitti|मिट्टी|suelo|sol|udongo|నేల|माती|đất/.test(q);
+
+      if (lang === `hi`) {
+        if (isNpk) return `${cropName} के "${stageName}" चरण के लिए अनुशंसित N-P-K खुराक: ${npkDose}। हल्की नमी में ही उर्वरक डालें।`;
+        if (isWater) return `${cropName} सिंचाई सलाह (${loc.tempC}°C, वर्षा ${loc.rainProb}%): ${irrAdvice}`;
+        if (isPest) return `${cropName} के लिए मुख्य कीट/रोग नियंत्रण: ${pestAdvice}`;
+        if (isSoil) return `आपकी मिट्टी (${soilName}) ${cropName} के लिए ${isSoilFit ? `अनुकूल है` : `अतिरिक्त जैविक खाद व जल निकासी के साथ उपयोग की जा सकती है`}।`;
+        return `${cropName} (${stageName}, ${seasonName}): ${weatherAdvice} मुख्य उर्वरक: ${npkDose}।`;
+      }
+      if (lang === `es`) {
+        if (isNpk) return `Para ${cropName} en etapa "${stageName}", la dosis N-P-K recomendada es: ${npkDose}. Aplicar con suelo húmedo.`;
+        if (isWater) return `Guía hídrica para ${cropName} (${loc.tempC}°C, lluvia ${loc.rainProb}%): ${irrAdvice}`;
+        if (isPest) return `Prevención de plagas en ${cropName}: ${pestAdvice}`;
+        if (isSoil) return `Tu suelo (${soilName}) ${isSoilFit ? `es compatible con ${cropName}` : `requiere enmienda orgánica y buen drenaje para ${cropName}`}.`;
+        return `${cropName} (${stageName}, ${seasonName}): ${weatherAdvice} Plan N-P-K: ${npkDose}.`;
+      }
+      if (lang === `fr`) {
+        if (isNpk) return `Pour ${cropName} au stade « ${stageName} », la dose N-P-K conseillée est : ${npkDose}. Épandre sur sol frais.`;
+        if (isWater) return `Irrigation pour ${cropName} (${loc.tempC}°C, pluie ${loc.rainProb}%) : ${irrAdvice}`;
+        if (isPest) return `Protection phytosanitaire (${cropName}) : ${pestAdvice}`;
+        if (isSoil) return `Votre sol (${soilName}) ${isSoilFit ? `convient très bien à ${cropName}` : `nécessite du compost et un bon drainage pour ${cropName}`}.`;
+        return `${cropName} (${stageName}, ${seasonName}) : ${weatherAdvice} Dose N-P-K : ${npkDose}.`;
+      }
+      if (lang === `sw`) {
+        if (isNpk) return `Kwa ${cropName} katika hatua ya "${stageName}", kipimo cha N-P-K ni: ${npkDose}. Weka udongo ukiwa na unyevu.`;
+        if (isWater) return `Ushauri wa maji kwa ${cropName} (${loc.tempC}°C, mvua ${loc.rainProb}%): ${irrAdvice}`;
+        if (isPest) return `Udhibiti wa wadudu kwa ${cropName}: ${pestAdvice}`;
+        if (isSoil) return `Udongo wako (${soilName}) ${isSoilFit ? `unafaa vizuri kwa ${cropName}` : `unahitaji mbolea ya samadi na mifereji kwa ${cropName}`}.`;
+        return `${cropName} (${stageName}, ${seasonName}): ${weatherAdvice} Mbolea: ${npkDose}.`;
+      }
+      if (lang === `te`) {
+        if (isNpk) return `${cropName} "${stageName}" దశకు సిఫార్సు చేయబడిన N-P-K మోతాదు: ${npkDose}. తగిన నేల తేమలో వేయండి.`;
+        if (isWater) return `${cropName} నీటిపారుదల సలహా (${loc.tempC}°C, వర్షం ${loc.rainProb}%): ${irrAdvice}`;
+        if (isPest) return `${cropName} తెగుళ్లు & పురుగుల నివారణ: ${pestAdvice}`;
+        if (isSoil) return `మీ నేల (${soilName}) ${cropName} పంటకు ${isSoilFit ? `బాగా అనుకూలంగా ఉంది` : `సేంద్రియ ఎరువు మరియు నీటి నియంత్రణతో ఉపయోగించవచ్చు`}.`;
+        return `${cropName} (${stageName}, ${seasonName}): ${weatherAdvice} ఎరువు: ${npkDose}.`;
+      }
+      if (lang === `mr`) {
+        if (isNpk) return `${cropName} च्या "${stageName}" टप्प्यासाठी N-P-K मात्रा: ${npkDose}. जमिनीत ओलावा असतानाच खत द्या.`;
+        if (isWater) return `${cropName} सिंचन सल्ला (${loc.tempC}°C, पाऊस ${loc.rainProb}%): ${irrAdvice}`;
+        if (isPest) return `${cropName} कीड व रोग व्यवस्थापन: ${pestAdvice}`;
+        if (isSoil) return `तुमची माती (${soilName}) ${cropName} साठी ${isSoilFit ? `उत्तम अनुकूल आहे` : `सेंद्रिय खत व निचऱ्याच्या सुधारणेसह वापरता येईल`}.`;
+        return `${cropName} (${stageName}, ${seasonName}): ${weatherAdvice} खत मात्रा: ${npkDose}.`;
+      }
+      if (lang === `vi`) {
+        if (isNpk) return `Với cây ${cropName} ở giai đoạn "${stageName}", liều N-P-K khuyến nghị là: ${npkDose}. Bón khi đất đủ ẩm.`;
+        if (isWater) return `Hướng dẫn tưới ${cropName} (${loc.tempC}°C, mưa ${loc.rainProb}%): ${irrAdvice}`;
+        if (isPest) return `Phòng trừ sâu bệnh cho ${cropName}: ${pestAdvice}`;
+        if (isSoil) return `Loại đất hiện tại (${soilName}) ${isSoilFit ? `rất phù hợp với ${cropName}` : `cần bổ sung hữu cơ và thoát nước tốt hơn cho ${cropName}`}.`;
+        return `${cropName} (${stageName}, ${seasonName}): ${weatherAdvice} Phân bón: ${npkDose}.`;
+      }
+
+      // English (UK)
+      if (isNpk) return `For ${cropName} in "${stageName}", the recommended N-P-K schedule is: ${npkDose}. Apply onto moist soil for optimal uptake.`;
+      if (isWater) return `Irrigation guidance for ${cropName} (${loc.tempC}°C, ${loc.rainProb}% rain probability): ${irrAdvice}`;
+      if (isPest) return `Preventive pest & disease protocol for ${cropName}: ${pestAdvice}`;
+      if (isSoil) return `Your selected soil (${soilName}) ${isSoilFit ? `is well suited to ${cropName}` : `can support ${cropName} with added organic compost and bed drainage`}.`;
+      return `${cropName} (${stageName}, ${seasonName}): ${weatherAdvice} Current N-P-K target: ${npkDose}.`;
+    }
+
+    function sendChatQuestion(presetText) {
+      const input = document.getElementById(`chat-input`);
+      const text = presetText !== undefined ? presetText : (input ? input.value.trim() : ``);
+      if (!text) return;
+      appState.chatHistory.push({ role: `user`, text });
+      appState.chatHistory.push({ role: `bot`, text: buildAiReply(text) });
+      if (appState.chatHistory.length > 24) {
+        appState.chatHistory = appState.chatHistory.slice(-24);
+      }
+      if (input) input.value = ``;
+      persistState();
+      render();
+      const box = document.getElementById(`chat-scroll`);
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+
+    function clearChat() {
+      appState.chatHistory = [];
+      persistState();
+      render();
+    }
+
+    // =========================================================================
+    // 4. SETTINGS, AUTH & EXPORT HANDLERS (HOISTED)
+    // =========================================================================
+    function handleSaveSettings() {
+      const nameEl = document.getElementById(`set-name`);
+      const soilEl = document.getElementById(`set-soil`);
+      const rainEl = document.getElementById(`set-alert-rain`);
+      const pestEl = document.getElementById(`set-alert-pest`);
+      const fertEl = document.getElementById(`set-alert-fert`);
+
+      if (nameEl && nameEl.value.trim()) appState.farmerName = nameEl.value.trim();
+      if (soilEl) appState.soilId = soilEl.value;
+      if (rainEl) appState.alerts.rain = rainEl.checked;
+      if (pestEl) appState.alerts.pest = pestEl.checked;
+      if (fertEl) appState.alerts.fert = fertEl.checked;
+
+      transientMsg = { text: t(`settingsSavedMsg`), type: `info` };
+      persistState();
+      render();
+    }
+
+    function handleAuthSubmit() {
+      const nameEl = document.getElementById(`auth-name`);
+      const contactEl = document.getElementById(`auth-contact`);
+      const locEl = document.getElementById(`auth-loc`);
+      const soilEl = document.getElementById(`auth-soil`);
+      const langEl = document.getElementById(`auth-lang`);
+
+      const contactVal = contactEl ? contactEl.value.trim() : ``;
+      const nameVal = nameEl ? nameEl.value.trim() : appState.farmerName;
+
+      if (!contactVal || (appState.authMode === `register` && !nameVal)) {
+        transientMsg = { text: t(`authErrEmpty`), type: `error` };
+        render();
+        return;
+      }
+      if (nameVal) appState.farmerName = nameVal;
+      appState.farmerContact = contactVal;
+      if (locEl) appState.locationId = locEl.value;
+      if (soilEl) appState.soilId = soilEl.value;
+      if (langEl && UI[langEl.value]) {
+        appState.lang = langEl.value;
+        const meta = LANGUAGES.find(l => l.code === langEl.value);
+        if (meta) document.documentElement.lang = meta.htmlLang;
+      }
+      appState.signedIn = true;
+      transientMsg = {
+        text: appState.authMode === `register` ? t(`authSuccessReg`) : t(`authSuccessLogin`),
+        type: `info`
+      };
+      persistState();
+      render();
+    }
+
+    function handleSignOut() {
+      appState.signedIn = false;
+      appState.farmerContact = ``;
+      persistState();
+      render();
+    }
+
+    function handleResetAll() {
+      if (!resetArmedAll) {
+        resetArmedAll = true;
+        render();
+        return;
+      }
+      resetArmedAll = false;
+      const currentLang = appState.lang;
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      appState.lang = currentLang;
+      transientMsg = { text: t(`settingsSavedMsg`), type: `info` };
+      persistState();
+      render();
+    }
+
+    function handleExportCsv() {
+      const lang = appState.lang;
+      const crop = getCrop(appState.activeCropId);
+      const loc = getLoc(appState.locationId);
+      const soil = getSoil(appState.soilId);
+      const rows = [
+        [`AgriSmart Field Plan`, crop.names[lang], loc.names[lang], soil.names[lang]],
+        [t(`stageProgressLabel`), t(`npkTitle`), t(`irrigationTitle`), t(`pestTitle`)]
+      ];
+      STAGES.forEach(st => {
+        rows.push([
+          st.names[lang],
+          getNpkText(crop, st.id, lang),
+          crop.irrigation[lang],
+          crop.pests[lang]
+        ]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, `""`)}"`).join(`,`)).join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csv,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `agrismart-${crop.id}-${lang}.csv`
+        });
+      }
+      transientMsg = { text: t(`exportDone`), type: `info` };
+      render();
+    }
+
+    // =========================================================================
+    // 5. RENDERING ENGINE
+    // =========================================================================
+    function renderPhenologyStrip(crop) {
+      const lang = appState.lang;
+      const months = t(`months`);
+      const cells = crop.phenology.map((code, idx) => {
+        const cls = code === 1 ? `is-prep` : (code === 2 ? `is-peak` : ``);
+        return `<span class="season-cell ${cls}">${escHtml(months[idx])}</span>`;
+      }).join(``);
+
+      return `
+        <div class="season-strip" aria-label="${escHtml(t(`phenologyTitle`))}">
+          <div class="season-strip-meta">
+            <span class="field-label">${escHtml(t(`phenologyTitle`))} · ${escHtml(crop.names[lang])}</span>
+            <span class="badge badge-ochre">${escHtml(t(`prepLegend`))}</span>
+            <span class="badge badge-leaf">${escHtml(t(`peakLegend`))}</span>
+          </div>
+          <div class="season-cells">${cells}</div>
+        </div>
+      `;
+    }
+
+    function renderDashboard() {
+      const lang = appState.lang;
+      const loc = getLoc(appState.locationId);
+      const crop = getCrop(appState.activeCropId);
+      const stage = getStage(appState.activeStageId);
+      const soil = getSoil(appState.soilId);
+      const prog = getStageProgress(crop.id, stage.id);
+
+      const savedCards = appState.savedCropIds.map(cid => {
+        const c = getCrop(cid);
+        const isAct = cid === crop.id;
+        return `
+          <button type="button" class="nav-btn ${isAct ? `is-active` : ``}" onclick="selectActiveCrop('${c.id}', false)">
+            ${escHtml(c.names[lang])}
+          </button>
+        `;
+      }).join(``);
+
+      return `
+        ${renderPhenologyStrip(crop)}
+
+        <section class="kpi-grid" aria-label="${escHtml(t(`weatherAdviceTitle`))}">
+          <div class="kpi-card is-leaf-highlight">
+            <span class="field-label">${escHtml(t(`seasonLabel`))}</span>
+            <span class="kpi-value">${escHtml(SEASONS[loc.season][lang])}</span>
+            <span class="kpi-caption">${escHtml(loc.names[lang])}</span>
+          </div>
+          <div class="kpi-card">
+            <span class="field-label">${escHtml(t(`tempLabel`))}</span>
+            <span class="kpi-value">${loc.tempC}°C</span>
+            <span class="kpi-caption">${escHtml(t(`humidLabel`))}: ${loc.humidity}%</span>
+          </div>
+          <div class="kpi-card">
+            <span class="field-label">${escHtml(t(`rainLabel`))}</span>
+            <span class="kpi-value">${loc.rainProb}%</span>
+            <span class="kpi-caption">${escHtml(soil.names[lang])}</span>
+          </div>
+          <div class="kpi-card">
+            <span class="field-label">${escHtml(t(`soilMoistLabel`))}</span>
+            <span class="kpi-value">${loc.soilMoist}%</span>
+            <span class="kpi-caption">${escHtml(crop.names[lang])}</span>
+          </div>
+        </section>
+
+        <section class="two-col-asymmetric">
+          <article class="card">
+            <span class="kicker">${escHtml(SEASONS[crop.season][lang])}</span>
+            <h2 class="card-title">${escHtml(t(`activeCropTitle`))}: ${escHtml(crop.names[lang])}</h2>
+            <p style="margin:0;">${escHtml(crop.summary[lang])}</p>
+            <div style="display:grid; gap:var(--space-xs);">
+              <div style="display:flex; justify-content:space-between; gap:var(--space-sm);">
+                <span class="field-label">${escHtml(stage.names[lang])}</span>
+                <span class="field-label">${prog.done} / ${prog.total} (${prog.pct}%)</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${prog.pct}%;"></div></div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);">
+              <button type="button" class="btn btn-primary" onclick="setTab('roadmap')">${escHtml(t(`openRoadmapBtn`))}</button>
+              <button type="button" class="btn btn-secondary" onclick="setTab('chat')">${escHtml(t(`askAiBtn`))}</button>
+              <button type="button" class="btn btn-secondary" onclick="handleExportCsv()">${escHtml(t(`exportBtn`))}</button>
+            </div>
+          </article>
+
+          <aside class="card" style="display:grid;">
+            <span class="kicker">${escHtml(loc.names[lang])}</span>
+            <h2 class="card-title">${escHtml(t(`weatherAdviceTitle`))}</h2>
+            <p style="margin:0;">${escHtml(loc.advisory[lang])}</p>
+            <div style="display:grid; gap:var(--space-xs); padding-top:var(--space-sm); border-top:var(--border-soft);">
+              <span class="field-label">${escHtml(t(`savedCropsLabel`))}</span>
+              <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs);">${savedCards}</div>
+            </div>
+          </aside>
+        </section>
+      `;
+    }
+
+    function renderCatalogue() {
+      const lang = appState.lang;
+      const loc = getLoc(appState.locationId);
+      const seasonButtons = [`all`, `kharif`, `rabi`, `zaid`].map(sKey => {
+        const label = sKey === `all` ? t(`filterAll`) : SEASONS[sKey][lang];
+        const active = appState.seasonFilter === sKey;
+        return `<button type="button" class="nav-btn ${active ? `is-active` : ``}" onclick="setSeasonFilter('${sKey}')">${escHtml(label)}</button>`;
+      }).join(``);
+
+      const list = CROPS.filter(c => appState.seasonFilter === `all` || c.season === appState.seasonFilter);
+      const cards = list.map(c => {
+        const isAct = c.id === appState.activeCropId;
+        const isSaved = appState.savedCropIds.includes(c.id);
+        const optimal = c.season === loc.season || loc.bestSoils.includes(c.soil);
+        const soilName = getSoil(c.soil).names[lang];
+        return `
+          <div class="card-wrapper">
+            <article class="card is-interactive ${isAct ? `is-leaf-highlight` : ``}">
+              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--space-xs); align-items:center;">
+                <span class="badge badge-ochre">${escHtml(SEASONS[c.season][lang])}</span>
+                <span class="badge ${optimal ? `badge-leaf` : `badge-loam`}">${escHtml(optimal ? t(`fitHigh`) : t(`fitMedium`))}</span>
+              </div>
+              <h3 class="card-title">${escHtml(c.names[lang])}</h3>
+              <p style="margin:0;">${escHtml(c.summary[lang])}</p>
+              <div class="crop-metrics" style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--space-sm);">
+                <div>
+                  <div class="field-label">${escHtml(t(`waterLabel`))}</div>
+                  <strong>${escHtml(WATER_RATINGS[c.water][lang])}</strong>
+                </div>
+                <div>
+                  <div class="field-label">${escHtml(t(`soilMatchLabel`))}</div>
+                  <strong>${escHtml(soilName)}</strong>
+                </div>
+                <div>
+                  <div class="field-label">${escHtml(t(`durationLabel`))}</div>
+                  <strong>${c.days} ${escHtml(t(`daysUnit`))}</strong>
+                </div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);">
+                <button type="button" class="btn btn-primary" onclick="selectActiveCrop('${c.id}', true)">
+                  ${escHtml(isAct ? t(`activeBadge`) : t(`selectCropBtn`))}
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="toggleSaveCrop('${c.id}')">
+                  ${escHtml(isSaved ? t(`savedBadge`) : t(`saveCropBtn`))}
+                </button>
+              </div>
+            </article>
+          </div>
+        `;
+      }).join(``);
+
+      return `
+        <section style="display:grid; gap:var(--space-md);">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:var(--space-md);">
+            <div>
+              <h2 class="section-title">${escHtml(t(`catalogueTitle`))}</h2>
+              <p style="margin:var(--space-xs) 0 0; color:var(--on-surface-variant);">${escHtml(t(`catalogueSub`))}</p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs);">${seasonButtons}</div>
+          </div>
+          <div class="card-grid">${cards}</div>
+        </section>
+      `;
+    }
+
+    function renderRoadmap() {
+      const lang = appState.lang;
+      const crop = getCrop(appState.activeCropId);
+      const stage = getStage(appState.activeStageId);
+      const prog = getStageProgress(crop.id, stage.id);
+
+      const cropPills = CROPS.map(c => `
+        <button type="button" class="nav-btn ${c.id === crop.id ? `is-active` : ``}" onclick="selectActiveCrop('${c.id}', false)">
+          ${escHtml(c.names[lang])}
+        </button>
+      `).join(``);
+
+      const stageButtons = STAGES.map((st, idx) => {
+        const p = getStageProgress(crop.id, st.id);
+        return `
+          <button type="button" class="stage-step-btn ${st.id === stage.id ? `is-active` : ``}" onclick="setActiveStage('${st.id}')">
+            <span class="stage-step-num">0${idx + 1} · ${p.done}/${p.total}</span>
+            <span class="stage-step-name">${escHtml(st.names[lang])}</span>
+          </button>
+        `;
+      }).join(``);
+
+      const taskList = (stage.tasks[lang] || stage.tasks.en).map((taskText, idx) => {
+        const done = !!appState.completedTasks[`${crop.id}:${stage.id}:${idx}`];
+        return `
+          <label class="checklist-item ${done ? `is-done` : ``}">
+            <input type="checkbox" ${done ? `checked` : ``} onchange="toggleTask('${crop.id}', '${stage.id}', ${idx})">
+            <span>${escHtml(taskText)}</span>
+          </label>
+        `;
+      }).join(``);
+
+      return `
+        <section style="display:grid; gap:var(--space-md);">
+          <div>
+            <h2 class="section-title">${escHtml(t(`roadmapTitle`))} · ${escHtml(crop.names[lang])}</h2>
+            <p style="margin:var(--space-xs) 0 0; color:var(--on-surface-variant);">${escHtml(t(`roadmapSub`))}</p>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs);">${cropPills}</div>
+          ${renderPhenologyStrip(crop)}
+          <div class="stage-stepper">${stageButtons}</div>
+
+          <div class="two-col-asymmetric">
+            <article class="card">
+              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+                <h3 class="card-title">${escHtml(t(`tasksTitle`))}</h3>
+                <span class="badge badge-leaf">${prog.done} / ${prog.total} (${prog.pct}%)</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${prog.pct}%;"></div></div>
+              <div class="checklist">${taskList}</div>
+              <div>
+                <button type="button" class="btn btn-secondary" onclick="resetStageTasks(this)">
+                  ${escHtml(resetArmedStage ? t(`confirmResetBtn`) : t(`resetStageBtn`))}
+                </button>
+              </div>
+            </article>
+
+            <div style="display:grid; gap:var(--space-md);">
+              <article class="card is-leaf-highlight">
+                <span class="field-label">${escHtml(stage.names[lang])}</span>
+                <h3 class="card-title">${escHtml(t(`npkTitle`))}</h3>
+                <table class="almanac-table">
+                  <thead>
+                    <tr>
+                      <th>${escHtml(t(`nutrientCol`))}</th>
+                      <th>${escHtml(t(`doseCol`))}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>N-P-K</strong></td>
+                      <td>${escHtml(getNpkText(crop, stage.id, lang))}</td>
+                    </tr>
+                    <tr>
+                      <td>${escHtml(t(`timingCol`))}</td>
+                      <td>${escHtml(stage.names[lang])}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </article>
+
+              <article class="card">
+                <h3 class="card-title">${escHtml(t(`irrigationTitle`))}</h3>
+                <p style="margin:0;">${escHtml(crop.irrigation[lang])}</p>
+              </article>
+
+              <article class="card">
+                <h3 class="card-title">${escHtml(t(`pestTitle`))}</h3>
+                <p style="margin:0;">${escHtml(crop.pests[lang])}</p>
+              </article>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderChat() {
+      const lang = appState.lang;
+      const crop = getCrop(appState.activeCropId);
+      const stage = getStage(appState.activeStageId);
+      const loc = getLoc(appState.locationId);
+
+      const greeting = t(`chatGreeting`)
+        .replace(`{crop}`, crop.names[lang])
+        .replace(`{stage}`, stage.names[lang])
+        .replace(`{season}`, SEASONS[loc.season][lang]);
+
+      const bubbles = [
+        `<div class="chat-bubble is-bot">${escHtml(greeting)}</div>`,
+        ...appState.chatHistory.map(m => `
+          <div class="chat-bubble ${m.role === `user` ? `is-user` : `is-bot`}">${escHtml(m.text)}</div>
+        `)
+      ].join(``);
+
+      const chips = t(`quickPrompts`).map(p => `
+        <button type="button" class="chip-btn" onclick="sendChatQuestion(this.dataset.prompt)" data-prompt="${escHtml(p)}">${escHtml(p)}</button>
+      `).join(``);
+
+      return `
+        <section class="card chat-box">
+          <div>
+            <h2 class="section-title">${escHtml(t(`chatTitle`))}</h2>
+            <p style="margin:var(--space-xs) 0 0; color:var(--on-surface-variant);">${escHtml(t(`chatSub`))}</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs);">
+            <span class="badge badge-leaf">${escHtml(crop.names[lang])}</span>
+            <span class="badge badge-ochre">${escHtml(stage.names[lang])}</span>
+            <span class="badge badge-loam">${escHtml(loc.names[lang])}</span>
+          </div>
+          <div id="chat-scroll" class="chat-messages">${bubbles}</div>
+          <div class="chat-chips">${chips}</div>
+          <div class="chat-input-row">
+            <div class="field-group">
+              <label class="field-label" for="chat-input">${escHtml(t(`chatInputLabel`))}</label>
+              <input id="chat-input" type="text" class="input-control" placeholder="${escHtml(t(`chatPlaceholder`))}" onkeydown="if(event.key==='Enter'){sendChatQuestion();}">
+            </div>
+            <button type="button" class="btn btn-primary" onclick="sendChatQuestion()">${escHtml(t(`chatSendBtn`))}</button>
+            <button type="button" class="btn btn-secondary" onclick="clearChat()">${escHtml(t(`chatClearBtn`))}</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderSettings() {
+      const lang = appState.lang;
+      const locOpts = LOCATIONS.map(l => `<option value="${l.id}" ${l.id === appState.locationId ? `selected` : ``}>${escHtml(l.names[lang])}</option>`).join(``);
+      const soilOpts = SOILS.map(s => `<option value="${s.id}" ${s.id === appState.soilId ? `selected` : ``}>${escHtml(s.names[lang])}</option>`).join(``);
+      const langOpts = LANGUAGES.map(l => `<option value="${l.code}" ${l.code === lang ? `selected` : ``}>${escHtml(l.label)}</option>`).join(``);
+
+      const cropChecks = CROPS.map(c => {
+        const checked = appState.savedCropIds.includes(c.id);
+        return `
+          <label class="checklist-item">
+            <input type="checkbox" ${checked ? `checked` : ``} onchange="toggleSaveCrop('${c.id}')">
+            <span>${escHtml(c.names[lang])}</span>
+          </label>
+        `;
+      }).join(``);
+
+      return `
+        <section class="card">
+          <div>
+            <h2 class="section-title">${escHtml(t(`settingsTitle`))}</h2>
+            <p style="margin:var(--space-xs) 0 0; color:var(--on-surface-variant);">${escHtml(t(`settingsSub`))}</p>
+          </div>
+          <div class="form-grid">
+            <div class="field-group">
+              <label class="field-label" for="set-name">${escHtml(t(`farmerNameLabel`))}</label>
+              <input id="set-name" type="text" class="input-control" value="${escHtml(appState.farmerName)}">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="set-loc">${escHtml(t(`locLabel`))}</label>
+              <select id="set-loc" class="select-control" onchange="setLocation(this.value)">${locOpts}</select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="set-soil">${escHtml(t(`soilTypeLabel`))}</label>
+              <select id="set-soil" class="select-control">${soilOpts}</select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="set-lang">${escHtml(t(`langLabel`))}</label>
+              <select id="set-lang" class="select-control" onchange="setLanguage(this.value)">${langOpts}</select>
+            </div>
+          </div>
+
+          <div style="display:grid; gap:var(--space-sm);">
+            <span class="field-label">${escHtml(t(`alertsHeading`))}</span>
+            <label class="toggle-row">
+              <span>${escHtml(t(`alertRain`))}</span>
+              <input id="set-alert-rain" type="checkbox" ${appState.alerts.rain ? `checked` : ``}>
+            </label>
+            <label class="toggle-row">
+              <span>${escHtml(t(`alertPest`))}</span>
+              <input id="set-alert-pest" type="checkbox" ${appState.alerts.pest ? `checked` : ``}>
+            </label>
+            <label class="toggle-row">
+              <span>${escHtml(t(`alertFert`))}</span>
+              <input id="set-alert-fert" type="checkbox" ${appState.alerts.fert ? `checked` : ``}>
+            </label>
+          </div>
+
+          <div style="display:grid; gap:var(--space-sm);">
+            <span class="field-label">${escHtml(t(`selectCropsHeading`))}</span>
+            <div class="crop-check-grid">${cropChecks}</div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);">
+            <button type="button" class="btn btn-primary" onclick="handleSaveSettings()">${escHtml(t(`saveSettingsBtn`))}</button>
+            <button type="button" class="btn btn-danger" onclick="handleResetAll()">
+              ${escHtml(resetArmedAll ? t(`resetConfirmMsg`) : t(`resetAppBtn`))}
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderAuth() {
+      const lang = appState.lang;
+      const locOpts = LOCATIONS.map(l => `<option value="${l.id}" ${l.id === appState.locationId ? `selected` : ``}>${escHtml(l.names[lang])}</option>`).join(``);
+      const soilOpts = SOILS.map(s => `<option value="${s.id}" ${s.id === appState.soilId ? `selected` : ``}>${escHtml(s.names[lang])}</option>`).join(``);
+      const langOpts = LANGUAGES.map(l => `<option value="${l.code}" ${l.code === lang ? `selected` : ``}>${escHtml(l.label)}</option>`).join(``);
+      const cropChecks = CROPS.map(c => {
+        const checked = appState.savedCropIds.includes(c.id);
+        return `
+          <label class="checklist-item">
+            <input type="checkbox" ${checked ? `checked` : ``} onchange="toggleSaveCrop('${c.id}')">
+            <span>${escHtml(c.names[lang])}</span>
+          </label>
+        `;
+      }).join(``);
+
+      return `
+        <section class="card">
+          <div>
+            <h2 class="section-title">${escHtml(t(`authTitle`))}</h2>
+            <p style="margin:var(--space-xs) 0 0; color:var(--on-surface-variant);">${escHtml(t(`authSub`))}</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);">
+            <button type="button" class="nav-btn ${appState.authMode === `login` ? `is-active` : ``}" onclick="setAuthMode('login')">${escHtml(t(`tabLogin`))}</button>
+            <button type="button" class="nav-btn ${appState.authMode === `register` ? `is-active` : ``}" onclick="setAuthMode('register')">${escHtml(t(`tabRegister`))}</button>
+            ${appState.signedIn ? `<button type="button" class="btn btn-secondary" onclick="handleSignOut()">${escHtml(t(`signOutBtn`))}</button>` : ``}
+          </div>
+
+          <div class="form-grid">
+            <div class="field-group">
+              <label class="field-label" for="auth-name">${escHtml(t(`farmerNameLabel`))}</label>
+              <input id="auth-name" type="text" class="input-control" value="${escHtml(appState.farmerName)}">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="auth-contact">${escHtml(t(`phoneEmailLabel`))}</label>
+              <input id="auth-contact" type="text" class="input-control" value="${escHtml(appState.farmerContact)}">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="auth-pass">${escHtml(t(`passLabel`))}</label>
+              <input id="auth-pass" type="password" class="input-control" value="••••••">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field-group">
+              <label class="field-label" for="auth-loc">${escHtml(t(`locLabel`))}</label>
+              <select id="auth-loc" class="select-control">${locOpts}</select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="auth-soil">${escHtml(t(`soilTypeLabel`))}</label>
+              <select id="auth-soil" class="select-control">${soilOpts}</select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="auth-lang">${escHtml(t(`langLabel`))}</label>
+              <select id="auth-lang" class="select-control">${langOpts}</select>
+            </div>
+          </div>
+
+          <div style="display:grid; gap:var(--space-sm);">
+            <span class="field-label">${escHtml(t(`selectCropsHeading`))}</span>
+            <div class="crop-check-grid">${cropChecks}</div>
+          </div>
+
+          <div>
+            <button type="button" class="btn btn-primary" onclick="handleAuthSubmit()">
+              ${escHtml(appState.authMode === `register` ? t(`registerBtn`) : t(`loginBtn`))}
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById(`app`);
+      if (!root) return;
+      const lang = appState.lang;
+      document.title = t(`title`);
+      const langOpts = LANGUAGES.map(l => `<option value="${l.code}" ${l.code === lang ? `selected` : ``}>${escHtml(l.label)}</option>`).join(``);
+      const locOpts = LOCATIONS.map(l => `<option value="${l.id}" ${l.id === appState.locationId ? `selected` : ``}>${escHtml(l.names[lang])}</option>`).join(``);
+
+      const navItems = [
+        { id: `dashboard`, label: t(`navDash`) },
+        { id: `catalogue`, label: t(`navCrops`) },
+        { id: `roadmap`, label: t(`navRoadmap`) },
+        { id: `chat`, label: t(`navChat`) },
+        { id: `settings`, label: t(`navSettings`) },
+        { id: `auth`, label: t(`navAuth`) }
+      ];
+
+      const navButtons = navItems.map(item => `
+        <button type="button" class="nav-btn ${appState.activeTab === item.id ? `is-active` : ``}" onclick="setTab('${item.id}')">
+          ${escHtml(item.label)}
+        </button>
+      `).join(``);
+
+      let viewHtml = ``;
+      if (appState.activeTab === `dashboard`) viewHtml = renderDashboard();
+      else if (appState.activeTab === `catalogue`) viewHtml = renderCatalogue();
+      else if (appState.activeTab === `roadmap`) viewHtml = renderRoadmap();
+      else if (appState.activeTab === `chat`) viewHtml = renderChat();
+      else if (appState.activeTab === `settings`) viewHtml = renderSettings();
+      else viewHtml = renderAuth();
+
+      const noticeHtml = transientMsg.text ? `
+        <div class="inline-notice ${transientMsg.type === `error` ? `is-err` : ``}" role="status">
+          ${escHtml(transientMsg.text)}
+        </div>
+      ` : ``;
+
+      const pillText = appState.signedIn
+        ? `${t(`signedInAs`)}: ${appState.farmerName}`
+        : `${t(`guestMode`)} · ${appState.farmerName}`;
+
+      root.innerHTML = `
+        <header class="masthead">
+          <div class="masthead-top">
+            <div class="brand-block">
+              <span class="kicker">${escHtml(t(`kicker`))}</span>
+              <h1 class="brand-title">${escHtml(t(`title`))}</h1>
+              <p class="brand-subtitle">${escHtml(t(`subtitle`))}</p>
+            </div>
+            <div class="top-controls">
+              <div class="field-group">
+                <label class="field-label" for="global-loc">${escHtml(t(`locLabel`))}</label>
+                <select id="global-loc" class="select-control" onchange="setLocation(this.value)">${locOpts}</select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="global-lang">${escHtml(t(`langLabel`))}</label>
+                <select id="global-lang" class="select-control" onchange="setLanguage(this.value)">${langOpts}</select>
+              </div>
+            </div>
+          </div>
+          <nav class="nav-bar" aria-label="${escHtml(t(`title`))}">
+            <div class="nav-tabs">${navButtons}</div>
+            <button type="button" class="farmer-pill" onclick="setTab('auth')">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>${escHtml(pillText)}</span>
+            </button>
+          </nav>
+        </header>
+
+        ${noticeHtml}
+        <main style="display:grid; gap:var(--space-lg);">${viewHtml}</main>
+
+        <footer class="sources-footer">
+          <span>${escHtml(t(`sourcesNote`))}</span>
+          <span>AgriSmart · ${escHtml(SEASONS[getLoc(appState.locationId).season][lang])}</span>
+        </footer>
+      `;
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign({}, DEFAULT_STATE, saved);
+            if (!UI[appState.lang]) appState.lang = `en`;
+          }
+        }
+      } catch (e) {
+        // Proceed with defaults
+      }
+      const meta = LANGUAGES.find(l => l.code === appState.lang) || LANGUAGES[0];
+      document.documentElement.lang = meta.htmlLang;
+      render();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
